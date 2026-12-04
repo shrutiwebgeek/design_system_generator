@@ -7,13 +7,23 @@ const focusInside =
   "focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-editor-focus";
 const hoverLight = "hover:bg-white/10 hover:text-editor-tab-foreground";
 const panelColumn = "flex min-h-0 flex-col";
+/**
+ * VS Code's scrollbar: a translucent grey slider (#79797966, its default, from
+ * training) on a transparent track, instead of the browser's white one. It
+ * inherits, so every scroller inside picks it up.
+ */
+const editorScrollbars = "[scrollbar-color:#79797966_transparent]";
 
 /**
  * A code block that fills its panel. Default size, not "sm": sm's padding sits
  * behind a group-data variant that className can't override. text-xs gives
  * VS Code's 12px instead.
  */
-const codeSurface = cn(fill, "rounded-none border-0 bg-editor text-xs");
+const codeSurface = cn(
+  fill,
+  "rounded-none border-0 bg-editor text-xs",
+  editorScrollbars,
+);
 
 /** Square buttons on the dark surfaces; looks held down while aria-pressed. */
 export const iconButton = cn(
@@ -30,7 +40,7 @@ export const editor = cn(panelColumn, "size-full");
 export const editorSurface = cn(codeSurface, "text-editor-foreground");
 export const editorHeader =
   "gap-0 bg-editor-tabs p-0 pe-2 text-editor-foreground";
-export const fileTabs = "flex min-w-0 overflow-x-auto";
+export const fileTabs = cn("flex min-w-0 overflow-x-auto", editorScrollbars);
 export const fileTab = cn(
   row,
   focusInside,
