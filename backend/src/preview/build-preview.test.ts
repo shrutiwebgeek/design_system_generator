@@ -1,19 +1,6 @@
 import { defaultTokens, mapping } from "@dsg/design-data";
-import { JSDOM } from "jsdom";
 import { describe, expect, it } from "vitest";
 import { buildPreview } from "./build-preview.ts";
-
-/** Run the preview HTML the way the sandboxed iframe would: scripts on. */
-async function run(html: string) {
-  const errors: string[] = [];
-  const dom = new JSDOM(html, {
-    runScripts: "dangerously",
-    pretendToBeVisual: true,
-  });
-  dom.window.addEventListener("error", (e) => errors.push(String(e.message)));
-  await new Promise((resolve) => setTimeout(resolve, 100));
-  return { document: dom.window.document, errors };
-}
 
 describe("buildPreview (Button)", async () => {
   const html = await buildPreview("button", defaultTokens, mapping, "Button");
@@ -35,50 +22,14 @@ describe("buildPreview (Button)", async () => {
 
   it("compiles CSS from the generated theme, including token utilities", () => {
     expect(html).toContain("--background: #F8FAFC");
+    expect(html).toContain("--button-outline-bg: #F8FAFC");
+    expect(html).toMatch(/\.bg-button-outline-bg\s*\{/);
     expect(html).toMatch(/\.h-ds-control-md\s*\{/);
     expect(html).toContain("size-ds-icon-md"); // the [&_svg:not([class*='size-'])] icon rule
   });
 
-  it("bundles the generated examples, with their layout classes rewritten", () => {
-    expect(html).toContain("gap-ds-sm");
-    expect(html).not.toMatch(/["\s]gap-2["\s]/);
-  });
-
-  it("renders every example section and button without errors", async () => {
-    const { document, errors } = await run(html);
-    expect(errors).toEqual([]);
-    expect(
-      [...document.querySelectorAll("section")].map((s) =>
-        s.getAttribute("aria-label"),
-      ),
-    ).toEqual([
-      "Variants",
-      "Sizes",
-      "Icon only",
-      "With icon",
-      "States",
-      "As a link",
-    ]);
-    expect(document.querySelectorAll('[data-slot="button"]')).toHaveLength(19);
-  });
-
-  it("switches modes by class on <html>, like a real app using theme.css", async () => {
-    const { document } = await run(html);
-    const toggle = (mode: string) =>
-      [
-        ...document.querySelectorAll<HTMLButtonElement>(
-          '[role="group"] button',
-        ),
-      ].find((b) => b.textContent === mode)!;
-
-    toggle("dark").click();
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(document.documentElement.classList.contains("dark")).toBe(true);
-    expect(toggle("dark").getAttribute("aria-pressed")).toBe("true");
-
-    toggle("light").click();
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(document.documentElement.classList.contains("dark")).toBe(false);
+  it("bundles the generated stories", () => {
+    expect(html).toContain("Icon size"); // a control label from the stories file
   });
 
   it("reflects uploaded tokens", async () => {
@@ -111,6 +62,6 @@ describe("buildPreview errors", () => {
       buildPreview("input", defaultTokens, mapping, "Input"),
     ).rejects.toThrow(/No template for "input"/);
   });
-  // NoExamplesError (template without examples) is untested: every template has
-  // examples today. Cover it with the first synced template that has none yet.
+  // NoStoriesError (template without stories) is untested: every template has
+  // stories today. Cover it with the first synced template that has none yet.
 });

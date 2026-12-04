@@ -1,70 +1,51 @@
-import { useComponents, useGeneratedComponent, usePreview } from "./api";
+import { useState } from "react";
+import { useComponents } from "./api";
+import { Navbar } from "./components/navbar/navbar";
+import { ComponentSidebar } from "./components/sidebar/component-sidebar";
+import { Workspace } from "./components/workspace/workspace";
+import { useFullScreen } from "./hooks/use-full-screen";
+import { useSelection } from "./hooks/use-selection";
+import type { WorkspaceTab } from "./lib/workspace-tab";
+import * as styles from "./styles/app.styles";
 
-// Deliberately unstyled: this only proves the API round trip. The tool's UI is a design task of its own.
 function App() {
   const components = useComponents();
-  const button = useGeneratedComponent("button");
-  const preview = usePreview("button");
+  const { component, selected, select } = useSelection(components.data);
+  // Picking another story keeps the open tab: Code follows the story too.
+  const [tab, setTab] = useState<WorkspaceTab>("preview");
+  // Lives here, not in Workspace, so dark mode stays on when switching components.
+  const [mode, setMode] = useState<string | null>(null);
+  const [fullScreen, setFullScreen] = useFullScreen();
 
   return (
-    <main>
-      <h1>Design System Generator</h1>
-
-      <section>
-        <h2>Components</h2>
-        {components.isPending && <p>Loading components…</p>}
-        {components.isError && <p role="alert">{components.error.message}</p>}
-        {components.data && (
-          <p>
-            {components.data.filter((c) => c.available).length} of{" "}
-            {components.data.length} available:{" "}
-            {components.data
-              .filter((c) => c.available)
-              .map((c) => c.label)
-              .join(", ")}
-          </p>
-        )}
-      </section>
-
-      <section>
-        <h2>Button (default tokens)</h2>
-        <h3>Preview</h3>
-        {preview.isPending && <p>Building preview…</p>}
-        {preview.isError && <p role="alert">{preview.error.message}</p>}
-        {preview.data && (
-          // allow-scripts only: the frame gets an opaque origin, so preview code
-          // can't reach this page's DOM, cookies or storage.
-          <iframe
-            title="Button preview"
-            sandbox="allow-scripts"
-            srcDoc={preview.data}
-            style={{ width: "100%", height: 720, border: "1px solid #ccc" }}
+    <div className={styles.app}>
+      {!fullScreen && <Navbar />}
+      <div className={styles.body}>
+        <ComponentSidebar
+          components={components}
+          selected={selected}
+          onSelect={select}
+          hidden={fullScreen}
+        />
+        {component && selected ? (
+          <Workspace
+            key={component.source}
+            component={component}
+            story={selected.story}
+            tab={tab}
+            onTabChange={setTab}
+            mode={mode}
+            onModeChange={setMode}
+            fullScreen={fullScreen}
+            onFullScreenChange={setFullScreen}
           />
+        ) : (
+          components.data && (
+            <main className={styles.empty}>No component is ready yet.</main>
+          )
         )}
-        {button.isPending && <p>Generating…</p>}
-        {button.isError && <p role="alert">{button.error.message}</p>}
-        {button.data && (
-          <>
-            <h3>Warnings ({button.data.warnings.length})</h3>
-            <ul>
-              {button.data.warnings.map((w) => (
-                <li key={w.original}>
-                  <code>{w.original}</code>: {w.reason}
-                  {w.replacement && (
-                    <>
-                      {" "}
-                      → <code>{w.replacement}</code>
-                    </>
-                  )}
-                </li>
-              ))}
-            </ul>
-            <h3>button.tsx</h3>
-            <pre>{button.data.files["button.tsx"]}</pre>
-          </>
-        )}
-      </section>
-    </main>
+      </div>
+    </div>
   );
 }
 

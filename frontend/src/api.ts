@@ -3,16 +3,23 @@ import type {
   ComponentSummary,
   GenerateRequest,
   GenerateResponse,
+  TestRunResponse,
 } from "@dsg/design-data/types";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
+
+const isApiError = (body: unknown): body is ApiError =>
+  typeof body === "object" &&
+  body !== null &&
+  "error" in body &&
+  typeof body.error === "string";
 
 /** Throws with the server's error message, so components can show it. */
 async function send(path: string, init?: RequestInit): Promise<Response> {
   const res = await fetch(path, init);
   if (!res.ok) {
-    const body = (await res.json().catch(() => null)) as ApiError | null;
+    const body: unknown = await res.json().catch(() => null);
     throw new Error(
-      body
+      isApiError(body)
         ? [body.error, body.detail].filter(Boolean).join(": ")
         : `HTTP ${res.status}`,
     );
@@ -66,5 +73,20 @@ export function usePreview(source: string, tokens?: GenerateRequest["tokens"]) {
           postTokens(tokens),
         )
       ).text(),
+  });
+}
+
+/**
+ * Runs the predefined test on the server, against the generated component. A
+ * mutation, not a query: it does work every time, and each press should run again.
+ */
+export function useRunTests(source: string) {
+  return useMutation({
+    mutationKey: ["test", source],
+    mutationFn: () =>
+      request<TestRunResponse>(
+        `/api/components/${encodeURIComponent(source)}/test`,
+        { method: "POST" },
+      ),
   });
 }

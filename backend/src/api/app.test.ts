@@ -5,8 +5,10 @@ import {
   type ApiError,
   type ComponentSummary,
   type GenerateResponse,
+  type TestRunResponse,
 } from "@dsg/design-data";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { TemplateNotFoundError } from "../generator/generate.ts";
 import { createApp } from "./app.ts";
 
 let server: Server;
@@ -37,10 +39,21 @@ describe("GET /api/components", () => {
       tier: "atoms",
       available: true,
       previewable: true,
+      stories: [
+        "Default",
+        "Secondary",
+        "Outline",
+        "Ghost",
+        "Destructive",
+        "Link",
+        "Icon",
+        "With icon",
+      ],
     });
     expect(list.find((c) => c.label === "Input")).toMatchObject({
       available: false,
       previewable: false,
+      stories: [],
     });
     expect(list.find((c) => c.label === "Footer")).toMatchObject({
       source: null,
@@ -54,41 +67,31 @@ describe("POST /api/components/:source/generate", () => {
     const res = await post("/api/components/button/generate", {});
     expect(res.status).toBe(200);
     const body = (await res.json()) as GenerateResponse;
+    // The stories only drive the preview: they're neither shown nor downloaded.
     expect(Object.keys(body.files).sort()).toEqual([
-      "button.examples.tsx",
       "button.test.tsx",
       "button.tsx",
     ]);
-    // Examples ship tokenized, like the component.
-    expect(body.files["button.examples.tsx"]).toContain("gap-ds-sm");
+    // The Code tab's one-story view of button.tsx.
+    expect(body.storyCode?.sections["variant.outline"]?.[0]?.text).toContain(
+      "bg-button-outline-bg",
+    );
     expect(body.files["button.tsx"]).toContain('from "@/lib/utils"');
-    expect(Object.keys(body.shared).sort()).toEqual([
-      "dependencies.json",
-      "lib/utils.ts",
-      "theme.css",
-    ]);
-    expect(
-      JSON.parse(body.shared["dependencies.json"]).dependencies,
-    ).toMatchObject({
-      "@base-ui/react": expect.any(String),
-      "class-variance-authority": expect.any(String),
-      cn: expect.any(String),
-    });
     expect(body.warnings.map((w) => w.reason)).toEqual([
       "arbitrary",
       "arbitrary",
     ]);
   });
 
-  it("uses uploaded tokens", async () => {
-    const tokens = structuredClone(defaultTokens);
-    (tokens.primitive.spacing as Record<string, { value: string }>).md = {
-      value: "20px",
-    };
-    const body = (await (
-      await post("/api/components/button/generate", { tokens })
-    ).json()) as GenerateResponse;
-    expect(body.shared["theme.css"]).toContain("--spacing-ds-md: 20px;");
+  it("leaves the shared files and the stories out", async () => {
+    const res = await post("/api/components/button/generate", {});
+    const body: unknown = await res.json();
+    expect(Object.keys(body as object).sort()).toEqual([
+      "files",
+      "source",
+      "storyCode",
+      "warnings",
+    ]);
   });
 
   it("404s for components without a template", async () => {
@@ -158,5 +161,58 @@ describe("POST /api/components/:source/preview", () => {
     const res = await post("/api/components/button/preview", { tokens });
     expect(res.status).toBe(422);
     expect(res.headers.get("content-type")).toMatch(/application\/json/);
+  });
+});
+
+describe("POST /api/components/:source/test", () => {
+  // A stub runner: a real run spawns Vitest, which would regenerate the
+  // .generated/ folder this test run is using.
+  const run: TestRunResponse = {
+    file: "button.test.tsx",
+    tests: [
+      {
+        path: ["Button", "renders"],
+        status: "passed",
+        durationMs: 3,
+        failure: null,
+      },
+    ],
+    error: null,
+    durationMs: 40,
+  };
+  let stubServer: Server;
+  let stubBase: string;
+  beforeAll(async () => {
+    const app = createApp({
+      runTests: async (source) => {
+        if (source !== "button")
+          throw new TemplateNotFoundError(`No predefined test for "${source}"`);
+        return run;
+      },
+    });
+    stubServer = app.listen(0);
+    await new Promise<void>((resolve) => stubServer.once("listening", resolve));
+    stubBase = `http://localhost:${(stubServer.address() as AddressInfo).port}`;
+  });
+  afterAll(
+    () => new Promise<void>((resolve) => stubServer.close(() => resolve())),
+  );
+
+  // The run's results come back as they are; the tool turns them into terminal lines.
+  it("returns the run's results", async () => {
+    const res = await fetch(`${stubBase}/api/components/button/test`, {
+      method: "POST",
+    });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual(run);
+  });
+
+  // A component without a predefined test is a 404, like a missing template.
+  it("answers 404 without a predefined test", async () => {
+    const res = await fetch(`${stubBase}/api/components/badge/test`, {
+      method: "POST",
+    });
+    expect(res.status).toBe(404);
+    expect(((await res.json()) as ApiError).error).toContain("badge");
   });
 });
