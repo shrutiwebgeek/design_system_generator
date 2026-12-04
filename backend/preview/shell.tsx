@@ -11,10 +11,16 @@ import type {
 } from "@dsg/design-data/types";
 import config from "preview:config";
 import { args as storyArgs, controls, render, stories } from "preview:stories";
-import { StrictMode, useEffect, useLayoutEffect, useState } from "react";
+import {
+  StrictMode,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { createRoot } from "react-dom/client";
 import { ModeIcon } from "./icons/mode-icon";
-import { storySnippet } from "./snippet";
+import { storyConditions, storySnippet } from "./snippet";
 import { stage, stylesFor, toolbar } from "./styles/shell.styles";
 
 /** The preview opens in dark when the tokens have it: a big light canvas is hard on the eyes. */
@@ -124,6 +130,7 @@ function Preview() {
 
   const story = stories.find((s) => s.name === storyName) ?? stories[0];
   const draw = story?.render ?? render;
+  const stageRef = useRef<HTMLElement>(null);
 
   // After every draw: the story's JSX, for the Code tab's button.tsx.
   useEffect(() => {
@@ -133,6 +140,8 @@ function Preview() {
       type: "dsg-preview:snippet",
       story: story.name,
       ...storySnippet(element, config.cvaProps),
+      // The drawn markup, after this render: an icon inside, aria-invalid…
+      conditions: storyConditions(stageRef.current?.firstElementChild ?? null),
     });
   }, [story, draw, args]);
   const styles = stylesFor(mode);
@@ -151,7 +160,7 @@ function Preview() {
           </button>
         </div>
       )}
-      <main aria-label={story?.name} className={stage}>
+      <main ref={stageRef} aria-label={story?.name} className={stage}>
         {story && draw(args, story.props ?? {})}
       </main>
     </div>

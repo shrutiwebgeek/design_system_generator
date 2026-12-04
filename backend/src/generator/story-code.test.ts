@@ -5,9 +5,13 @@ import { generateComponent } from "./generate.ts";
 import { cvaStrings } from "./rewrite/class-swaps.ts";
 import { storyCodeOf } from "./story-code.ts";
 
+/** A section with every part, as the full component would have it. */
+const textOf = (code: StoryCode, key: string): string =>
+  (code.sections[key] ?? []).map((part) => part.text).join("\n");
+
 /** The Code tab's file for one story: what the tool puts together. */
 const assemble = (code: StoryCode, keys: string[]): string =>
-  code.head + keys.map((k) => code.sections[k]).join("\n\n") + code.tail;
+  code.head + keys.map((k) => textOf(code, k)).join("\n\n") + code.tail;
 
 /** The classes in a section's quoted lines, comments left out. */
 const classesIn = (section: string): string[] =>
@@ -70,7 +74,7 @@ describe("storyCodeOf, on the generated button", () => {
     const entries = cvaStrings(source);
     expect(Object.keys(code.sections)).toEqual([...entries.keys()]);
     for (const [key, node] of entries)
-      expect(classesIn(code.sections[key] ?? "").sort(), key).toEqual(
+      expect(classesIn(textOf(code, key)).sort(), key).toEqual(
         node.text.split(/\s+/).filter(Boolean).sort(),
       );
   });

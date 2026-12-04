@@ -22,9 +22,13 @@ describe("groupClasses", () => {
     expect(
       groupClasses("hover:bg-a px-4 focus-visible:ring-3 h-9 hover:text-b"),
     ).toEqual([
-      { state: null, classes: ["px-4", "h-9"] },
-      { state: "Hover", classes: ["hover:bg-a", "hover:text-b"] },
-      { state: "Keyboard focus", classes: ["focus-visible:ring-3"] },
+      { state: null, when: null, classes: ["px-4", "h-9"] },
+      { state: "Hover", when: null, classes: ["hover:bg-a", "hover:text-b"] },
+      {
+        state: "Keyboard focus",
+        when: null,
+        classes: ["focus-visible:ring-3"],
+      },
     ]);
   });
 
@@ -34,18 +38,26 @@ describe("groupClasses", () => {
     expect(
       groupClasses(
         "aria-invalid:ring-3 dark:aria-invalid:ring-x dark:bg-y has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-      ).map((g) => [g.state, g.classes.length]),
+      ).map((g) => [g.state, g.when, g.classes.length]),
     ).toEqual([
-      ["Invalid, like a form field with an error", 2],
-      ["Dark mode", 1],
-      ["With an icon at the start or end", 2],
+      [
+        "Invalid (aria-invalid), like a picker for a field with an error",
+        "invalid",
+        2,
+      ],
+      ["Dark mode", null, 1],
+      ["With an icon at the start or end", "dataIcon", 2],
     ]);
   });
 
   // A modifier the rules don't know still gets a group, named after itself.
   it("names unknown states after their modifiers", () => {
     expect(groupClasses("group-hover:opacity-100")).toEqual([
-      { state: "When group-hover", classes: ["group-hover:opacity-100"] },
+      {
+        state: "When group-hover",
+        when: null,
+        classes: ["group-hover:opacity-100"],
+      },
     ]);
     expect(
       groupClasses("in-data-[slot=button-group]:rounded-md")[0]?.state,
@@ -54,18 +66,21 @@ describe("groupClasses", () => {
 });
 
 describe("formatSection", () => {
-  // The title, the always-on classes, then one comment per state, as cn() arguments.
-  it("writes commented, quoted lines", () => {
+  // The title over the always-on classes, then one part per state, as cn()
+  // arguments. Each part says what markup it needs, so a story without an icon
+  // can leave the icon classes out.
+  it("writes commented, quoted parts with their conditions", () => {
     expect(
-      formatSection("Size lg: 40px high", "h-10 px-2 hover:px-3", "  "),
-    ).toBe(
-      [
-        "  // Size lg: 40px high",
-        '  "h-10 px-2",',
-        "  // Hover",
-        '  "hover:px-3",',
-      ].join("\n"),
-    );
+      formatSection(
+        "Size lg: 40px high",
+        "h-10 px-2 hover:px-3 [&_svg]:size-4",
+        "  ",
+      ),
+    ).toEqual([
+      { when: null, text: '  // Size lg: 40px high\n  "h-10 px-2",' },
+      { when: null, text: '  // Hover\n  "hover:px-3",' },
+      { when: "svg", text: '  // Icons inside it\n  "[&_svg]:size-4",' },
+    ]);
   });
 
   // Long class lists wrap into several strings, none past the width.
@@ -73,7 +88,10 @@ describe("formatSection", () => {
     const classes = Array.from({ length: 20 }, (_, i) => `class-${i}`).join(
       " ",
     );
-    const lines = formatSection("Title", classes, "    ", 40).split("\n");
+    const lines = formatSection("Title", classes, "    ", 40)
+      .map((part) => part.text)
+      .join("\n")
+      .split("\n");
     expect(lines.length).toBeGreaterThan(3);
     expect(lines.every((line) => line.length <= 40)).toBe(true);
     expect(lines.slice(1).join(" ")).toContain('"class-0 class-1');

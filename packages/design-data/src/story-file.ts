@@ -1,7 +1,7 @@
 // The Code tab's button.tsx for one story: the component narrowed to the story's
 // variant and size, the helpers the story uses, and the story itself, as one file
 // that works when pasted into a project set up with the download.
-import type { StoryCode } from "./types.ts";
+import type { StoryCode, StoryCondition, StoryPart } from "./types.ts";
 
 export interface StoryFileOptions {
   code: StoryCode;
@@ -11,7 +11,12 @@ export interface StoryFileOptions {
   variant: string;
   size: string;
   /** The story's JSX from the preview; null until it has drawn this story. */
-  snippet: { story: string; code: string; components: string[] } | null;
+  snippet: {
+    story: string;
+    code: string;
+    components: string[];
+    conditions: StoryCondition[];
+  } | null;
 }
 
 /** "With icon" → "WithIconStory". */
@@ -53,7 +58,9 @@ function storyExport(story: string, jsx: string): string {
 /**
  * button.tsx for the open story. Every button's classes, the story's variant and
  * size, then the story (with any helper it uses, like an inline icon) once the
- * preview has drawn it. null when the code has no section for that variant or size.
+ * preview has drawn it. Classes that need markup the story doesn't have (an icon,
+ * aria-invalid…) are left out; until the story is drawn, everything shows. null
+ * when the code has no section for that variant or size.
  */
 export function storyFile({
   code,
@@ -69,6 +76,14 @@ export function storyFile({
   if (sections.some((s) => s === undefined)) return null;
 
   const drawn = snippet?.story === story ? snippet : null;
+  const applies = ({ when }: StoryPart) =>
+    when === null || !drawn || drawn.conditions.includes(when);
+  const texts = sections.map((parts = []) =>
+    parts
+      .filter(applies)
+      .map((part) => part.text)
+      .join("\n"),
+  );
   const helpers = (drawn?.components ?? []).flatMap(
     (c) => code.helpers[c] ?? [],
   );
@@ -83,7 +98,7 @@ export function storyFile({
       code.head,
       helpers.flatMap((h) => h.imports),
     ) +
-    sections.join("\n\n") +
+    texts.join("\n\n") +
     code.tail;
   const extras = [
     ...helpers.map((h) => h.code),

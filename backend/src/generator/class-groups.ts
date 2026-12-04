@@ -1,5 +1,6 @@
 // For the Code tab's story view: a cva class string split by the state each class
 // applies in (hover, keyboard focus, disabled…), each group under a plain-words comment.
+import type { StoryCondition, StoryPart } from "@dsg/design-data";
 
 /** A class's modifiers (hover, [&_svg]…): the parts before the last colon outside brackets. */
 export function modifiersOf(cls: string): string[] {
@@ -22,47 +23,67 @@ export function modifiersOf(cls: string): string[] {
 const slotName = (modifier: string): string =>
   modifier.slice("in-data-[slot=".length, -1).replaceAll("-", " ");
 
-/** What a modifier means; the first rule any of a class's modifiers matches wins. */
+/**
+ * What a modifier means, and the markup a story needs before its classes do
+ * anything (`when`; null for hover, focus and the like, which can happen to any
+ * button). The first rule any of a class's modifiers matches wins.
+ */
 const STATES: {
   matches: (m: string) => boolean;
   label: (m: string) => string;
+  when: StoryCondition | null;
 }[] = [
   {
     matches: (m) => m.startsWith("aria-invalid"),
-    label: () => "Invalid, like a form field with an error",
+    label: () =>
+      "Invalid (aria-invalid), like a picker for a field with an error",
+    when: "invalid",
   },
-  { matches: (m) => m === "focus-visible", label: () => "Keyboard focus" },
-  { matches: (m) => m === "disabled", label: () => "Disabled" },
-  { matches: (m) => m === "active", label: () => "Pressed" },
-  { matches: (m) => m === "hover", label: () => "Hover" },
+  {
+    matches: (m) => m === "focus-visible",
+    label: () => "Keyboard focus",
+    when: null,
+  },
+  { matches: (m) => m === "disabled", label: () => "Disabled", when: null },
+  { matches: (m) => m === "active", label: () => "Pressed", when: null },
+  { matches: (m) => m === "hover", label: () => "Hover", when: null },
   {
     matches: (m) => m === "aria-expanded",
-    label: () => "While its menu is open",
+    label: () => "While its menu is open (aria-expanded)",
+    when: "expanded",
   },
   {
     matches: (m) => m.startsWith("in-data-[slot="),
     label: (m) => `Inside a ${slotName(m)}`,
+    when: "group",
   },
   {
     matches: (m) => m.startsWith("has-data-[icon="),
     label: () => "With an icon at the start or end",
+    when: "dataIcon",
   },
-  { matches: (m) => m.startsWith("[&_svg"), label: () => "Icons inside it" },
-  { matches: (m) => m === "dark", label: () => "Dark mode" },
+  {
+    matches: (m) => m.startsWith("[&_svg"),
+    label: () => "Icons inside it",
+    when: "svg",
+  },
+  { matches: (m) => m === "dark", label: () => "Dark mode", when: null },
 ];
-
-function stateOf(modifiers: string[]): string {
-  for (const state of STATES) {
-    const hit = modifiers.find(state.matches);
-    if (hit !== undefined) return state.label(hit);
-  }
-  return `When ${modifiers.join(":")}`;
-}
 
 export interface ClassGroup {
   /** null for the classes that always apply. */
   state: string | null;
+  /** The markup a story needs for these classes to do anything; null: none. */
+  when: StoryCondition | null;
   classes: string[];
+}
+
+function stateOf(modifiers: string[]): Omit<ClassGroup, "classes"> {
+  for (const state of STATES) {
+    const hit = modifiers.find(state.matches);
+    if (hit !== undefined) return { state: state.label(hit), when: state.when };
+  }
+  return { state: `When ${modifiers.join(":")}`, when: null };
 }
 
 /**
@@ -72,17 +93,18 @@ export interface ClassGroup {
  * resolves the regrouped list exactly as it resolves the original.
  */
 export function groupClasses(classString: string): ClassGroup[] {
-  const groups = new Map<string | null, string[]>([[null, []]]);
+  const groups = new Map<string | null, ClassGroup>([
+    [null, { state: null, when: null, classes: [] }],
+  ]);
   for (const cls of classString.split(/\s+/).filter(Boolean)) {
     const modifiers = modifiersOf(cls);
-    const state = modifiers.length === 0 ? null : stateOf(modifiers);
-    const group = groups.get(state);
-    if (group) group.push(cls);
-    else groups.set(state, [cls]);
+    const state =
+      modifiers.length === 0 ? { state: null, when: null } : stateOf(modifiers);
+    const group = groups.get(state.state);
+    if (group) group.classes.push(cls);
+    else groups.set(state.state, { ...state, classes: [cls] });
   }
-  return [...groups]
-    .filter(([, classes]) => classes.length > 0)
-    .map(([state, classes]) => ({ state, classes }));
+  return [...groups.values()].filter((g) => g.classes.length > 0);
 }
 
 /** Classes packed into quoted strings, each line within `width` characters. */
@@ -106,18 +128,22 @@ function quotedLines(
 
 /**
  * One cva entry as commented lines for a cn() call: the title over the classes that
- * always apply, then a comment over each state's classes.
+ * always apply, then each state's classes under a comment. One part per group, so
+ * the Code tab can leave out the ones the open story's markup never triggers.
  */
 export function formatSection(
   title: string,
   classString: string,
   indent: string,
   width = 100,
-): string {
-  const lines = [`${indent}// ${title}`];
-  for (const { state, classes } of groupClasses(classString)) {
-    if (state !== null) lines.push(`${indent}// ${state}`);
-    lines.push(...quotedLines(classes, indent, width));
+): StoryPart[] {
+  const head = [`${indent}// ${title}`];
+  const parts: StoryPart[] = [];
+  for (const { state, when, classes } of groupClasses(classString)) {
+    const lines = quotedLines(classes, indent, width);
+    if (state === null) head.push(...lines);
+    else
+      parts.push({ when, text: [`${indent}// ${state}`, ...lines].join("\n") });
   }
-  return lines.join("\n");
+  return [{ when: null, text: head.join("\n") }, ...parts];
 }

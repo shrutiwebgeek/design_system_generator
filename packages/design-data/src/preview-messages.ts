@@ -7,6 +7,7 @@ import type {
   PreviewSelectMessage,
   PreviewSnippetMessage,
   StoryArgs,
+  StoryCondition,
   StoryControl,
   StoryInfo,
   TokenValues,
@@ -89,6 +90,17 @@ export const isModeMessage = (data: unknown): data is PreviewModeMessage =>
   data.type === "dsg-preview:mode" &&
   typeof data.mode === "string";
 
+const STORY_CONDITIONS: readonly StoryCondition[] = [
+  "svg",
+  "dataIcon",
+  "invalid",
+  "expanded",
+  "group",
+];
+
+export const isStoryCondition = (value: unknown): value is StoryCondition =>
+  STORY_CONDITIONS.some((c) => c === value);
+
 export const isSnippetMessage = (
   data: unknown,
 ): data is PreviewSnippetMessage =>
@@ -97,7 +109,9 @@ export const isSnippetMessage = (
   typeof data.story === "string" &&
   typeof data.code === "string" &&
   Array.isArray(data.components) &&
-  data.components.every((c) => typeof c === "string");
+  data.components.every((c) => typeof c === "string") &&
+  Array.isArray(data.conditions) &&
+  data.conditions.every(isStoryCondition);
 
 export const isSelectMessage = (data: unknown): data is PreviewSelectMessage =>
   isRecord(data) &&

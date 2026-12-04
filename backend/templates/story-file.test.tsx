@@ -3,12 +3,17 @@
 // together the way the tool does, and typecheck every file with the real packages.
 import { defaultTokens, mapping, type StoryCode } from "@dsg/design-data";
 import { storyFile } from "@dsg/design-data/story-file";
-import type { StoryArgs, StoryControl } from "@dsg/design-data/types";
+import type {
+  StoryArgs,
+  StoryCondition,
+  StoryControl,
+} from "@dsg/design-data/types";
+import { render } from "@testing-library/react";
 import { join } from "node:path";
 import type { ReactNode } from "react";
 import ts from "typescript";
 import { beforeAll, describe, expect, it } from "vitest";
-import { storySnippet } from "../preview/snippet.ts";
+import { storyConditions, storySnippet } from "../preview/snippet.ts";
 import { generateComponent } from "../src/generator/generate.ts";
 import { TEMPLATES_DIR, templatesWith } from "../src/generator/templates.ts";
 
@@ -78,6 +83,8 @@ describe.each(templatesWith((name) => `${name}.stories.tsx`))(
   (name) => {
     let code: StoryCode;
     let pasted: Map<string, string>;
+    // What each story's drawn markup has, by its file path in `pasted`.
+    let drawnConditions: Map<string, StoryCondition[]>;
 
     beforeAll(async () => {
       const generated = await generateComponent(name, defaultTokens, mapping);
@@ -94,6 +101,7 @@ describe.each(templatesWith((name) => `${name}.stories.tsx`))(
         `./${name}/${name}.stories.tsx`
       );
       pasted = new Map();
+      drawnConditions = new Map();
       for (const story of module.stories) {
         const variant = story.props?.variant;
         const arg = sizeArg(module, story.controls);
@@ -103,19 +111,31 @@ describe.each(templatesWith((name) => `${name}.stories.tsx`))(
           module.args,
           story.props ?? {},
         );
+        // Drawn, like the preview does, to read what its markup has.
+        const drawn = render(<>{element}</>);
+        const conditions = storyConditions(drawn.container.firstElementChild);
+        drawn.unmount();
         const file = storyFile({
           code,
           name: `${name}.tsx`,
           story: story.name,
           variant,
           size,
-          snippet: { story: story.name, ...storySnippet(element, cvaProps) },
+          snippet: {
+            story: story.name,
+            ...storySnippet(element, cvaProps),
+            conditions,
+          },
         });
-        if (file !== null)
-          pasted.set(
-            join(BACKEND, ".generated/paste-check", `${story.name}.tsx`),
-            file,
-          );
+        const path = join(
+          BACKEND,
+          ".generated/paste-check",
+          `${story.name}.tsx`,
+        );
+        if (file !== null) {
+          pasted.set(path, file);
+          drawnConditions.set(path, conditions);
+        }
       }
     });
 
@@ -141,6 +161,28 @@ describe.each(templatesWith((name) => `${name}.stories.tsx`))(
       const broken = `${file.slice(0, at)}<Button variant="outline"${file.slice(at + "<Button".length)}`;
       expect(typeErrors(new Map([[path, broken]]))).not.toEqual([]);
     }, 30_000);
+
+    // Classes that only do something with certain markup show only in stories
+    // that have it: icon classes with an icon, aria-invalid ones with aria-invalid.
+    it("shows a state's classes only when the story's markup triggers it", () => {
+      const comments: [StoryCondition, string][] = [
+        ["svg", "// Icons inside it"],
+        ["dataIcon", "// With an icon at the start or end"],
+        ["invalid", "// Invalid (aria-invalid)"],
+        ["expanded", "// While its menu is open"],
+      ];
+      for (const [path, file] of pasted) {
+        const has = drawnConditions.get(path) ?? [];
+        for (const [condition, comment] of comments)
+          expect(file.includes(comment), `${path}: ${condition}`).toBe(
+            has.includes(condition),
+          );
+      }
+      // Not vacuous: some story draws an icon, and some doesn't.
+      const icons = [...drawnConditions.values()].map((c) => c.includes("svg"));
+      expect(icons).toContain(true);
+      expect(icons).toContain(false);
+    });
 
     // The narrowed component has variant and size built in, so the story must
     // not pass them: that would be a type error in the pasted file.

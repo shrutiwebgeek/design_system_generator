@@ -162,9 +162,22 @@ export interface StoryCode {
   /** The rest of the file, from the props passed through (className). */
   tail: string;
   /** Commented class lines per cva entry: "base", "variant.outline", "size.lg". */
-  sections: Record<string, string>;
+  sections: Record<string, StoryPart[]>;
   /** Components the stories define for themselves (an inline icon), by name. */
   helpers: Record<string, StoryHelper>;
+}
+
+/**
+ * Markup a class group needs before it does anything: an <svg> inside, a data-icon
+ * child, aria-invalid, aria-expanded, or a button group around it.
+ */
+export type StoryCondition =
+  "svg" | "dataIcon" | "invalid" | "expanded" | "group";
+
+/** Commented class lines; `when` limits them to stories whose markup meets it. */
+export interface StoryPart {
+  when: StoryCondition | null;
+  text: string;
 }
 
 /** A component from the stories file, with the import lines it needs. */
@@ -276,6 +289,8 @@ export interface PreviewSnippetMessage {
   code: string;
   /** Components it uses besides the root one, e.g. PlusIcon. */
   components: string[];
+  /** What the drawn story's markup has, so the file shows only the classes that apply. */
+  conditions: StoryCondition[];
 }
 
 /** Frame → tool, when its own mode button switches modes, so the tool can keep the choice. */

@@ -1,5 +1,6 @@
 // The open story as JSX, for the Code tab's button.tsx: the element the preview
 // draws, written out with the current Controls, so the pasted file shows the same.
+import type { StoryCondition } from "@dsg/design-data/types";
 import { Fragment, isValidElement } from "react";
 
 const WIDTH = 72;
@@ -77,3 +78,20 @@ export function storySnippet(
   const root = isValidElement(element) ? tagOf(element.type) : undefined;
   return { code, components: [...used].filter((name) => name !== root) };
 }
+
+/** How to tell, from the drawn markup, that a class group's condition holds. */
+const CHECKS: [StoryCondition, (root: Element) => boolean][] = [
+  ["svg", (root) => root.querySelector("svg") !== null],
+  ["dataIcon", (root) => root.querySelector("[data-icon]") !== null],
+  ["invalid", (root) => root.getAttribute("aria-invalid") === "true"],
+  ["expanded", (root) => root.hasAttribute("aria-expanded")],
+  ["group", (root) => root.closest('[data-slot="button-group"]') !== null],
+];
+
+/**
+ * What the drawn story's markup has: an icon inside, aria-invalid… The Code tab
+ * shows a story only the classes these make do anything. `root`: the story's
+ * outermost element.
+ */
+export const storyConditions = (root: Element | null): StoryCondition[] =>
+  root ? CHECKS.filter(([, check]) => check(root)).map(([name]) => name) : [];

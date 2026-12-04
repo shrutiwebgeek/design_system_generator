@@ -71,7 +71,7 @@ describe("POST /api/components/:source/generate", () => {
       "button.tsx",
     ]);
     // The Code tab's one-story view of button.tsx.
-    expect(body.storyCode?.sections["variant.outline"]).toContain(
+    expect(body.storyCode?.sections["variant.outline"]?.[0]?.text).toContain(
       "bg-button-outline-bg",
     );
     expect(body.files["button.tsx"]).toContain('from "@/lib/utils"');
