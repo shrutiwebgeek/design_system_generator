@@ -69,4 +69,4 @@ export const stage =
  * call: 2x was too big). CSS zoom, not the size tokens: the button's own sizes stay
  * what ships, and the mode button above stays at 1x.
  */
-export const zoomed = "[zoom:1.5]";
+export const zoomed = "[zoom:1.3]";
