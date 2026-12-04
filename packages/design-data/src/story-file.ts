@@ -88,9 +88,9 @@ export function storyFile({
     (c) => code.helpers[c] ?? [],
   );
   const header = [
-    `// The "${story}" story, at the size set in Controls. It works pasted into a project`,
-    "// set up with the download (theme.css, lib/utils.ts). The download's",
-    `// ${name} has every variant and size.`,
+    `// The "${story}" story, as per the parameters selected in the control panel. Just download the bundle (button.tsx, theme.css, lib/utils.ts)`,
+    "// to run it in your project.",
+    `// ${name} has all the variants and sizes in one file.`,
     "",
   ].join("\n");
   const component =
