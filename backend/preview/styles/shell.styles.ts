@@ -49,3 +49,10 @@ export const stylesFor = (mode: string) => (mode === "dark" ? dark : light);
 export const toolbar = "flex h-12 shrink-0 items-center justify-end px-3";
 export const stage =
   "flex flex-1 items-center justify-center overflow-auto px-8 pb-8";
+
+/**
+ * The story drawn at 1.5x, so a 36px button reads at a glance in the panel (her
+ * call: 2x was too big). CSS zoom, not the size tokens: the button's own sizes stay
+ * what ships, and the mode button above stays at 1x.
+ */
+export const zoomed = "[zoom:1.5]";

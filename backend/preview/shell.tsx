@@ -21,7 +21,7 @@ import {
 import { createRoot } from "react-dom/client";
 import { ModeIcon } from "./icons/mode-icon";
 import { storyConditions, storySnippet } from "./snippet";
-import { stage, stylesFor, toolbar } from "./styles/shell.styles";
+import { stage, stylesFor, toolbar, zoomed } from "./styles/shell.styles";
 
 /** The preview opens in dark when the tokens have it: a big light canvas is hard on the eyes. */
 const INITIAL_MODE = config.modes.includes("dark")
@@ -130,7 +130,7 @@ function Preview() {
 
   const story = stories.find((s) => s.name === storyName) ?? stories[0];
   const draw = story?.render ?? render;
-  const stageRef = useRef<HTMLElement>(null);
+  const storyRef = useRef<HTMLDivElement>(null);
 
   // After every draw: the story's JSX, for the Code tab's button.tsx.
   useEffect(() => {
@@ -141,7 +141,7 @@ function Preview() {
       story: story.name,
       ...storySnippet(element, config.cvaProps),
       // The drawn markup, after this render: an icon inside, aria-invalid…
-      conditions: storyConditions(stageRef.current?.firstElementChild ?? null),
+      conditions: storyConditions(storyRef.current?.firstElementChild ?? null),
     });
   }, [story, draw, args]);
   const styles = stylesFor(mode);
@@ -160,8 +160,10 @@ function Preview() {
           </button>
         </div>
       )}
-      <main ref={stageRef} aria-label={story?.name} className={stage}>
-        {story && draw(args, story.props ?? {})}
+      <main aria-label={story?.name} className={stage}>
+        <div ref={storyRef} className={zoomed}>
+          {story && draw(args, story.props ?? {})}
+        </div>
       </main>
     </div>
   );
