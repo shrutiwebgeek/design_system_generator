@@ -5,6 +5,7 @@ import type {
   PreviewModeMessage,
   PreviewReadyMessage,
   PreviewSelectMessage,
+  PreviewSnippetMessage,
   StoryArgs,
   StoryControl,
   StoryInfo,
@@ -87,6 +88,16 @@ export const isModeMessage = (data: unknown): data is PreviewModeMessage =>
   isRecord(data) &&
   data.type === "dsg-preview:mode" &&
   typeof data.mode === "string";
+
+export const isSnippetMessage = (
+  data: unknown,
+): data is PreviewSnippetMessage =>
+  isRecord(data) &&
+  data.type === "dsg-preview:snippet" &&
+  typeof data.story === "string" &&
+  typeof data.code === "string" &&
+  Array.isArray(data.components) &&
+  data.components.every((c) => typeof c === "string");
 
 export const isSelectMessage = (data: unknown): data is PreviewSelectMessage =>
   isRecord(data) &&

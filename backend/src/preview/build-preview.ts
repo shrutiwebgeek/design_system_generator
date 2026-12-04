@@ -73,6 +73,13 @@ export async function buildPreview(
               "size",
             ),
           },
+          cvaProps: [
+            ...new Set(
+              Object.keys(generated.storyCode?.sections ?? {})
+                .filter((key) => key !== "base")
+                .map((key) => key.split(".")[0]),
+            ),
+          ],
         }),
         loader: "json",
       },
@@ -118,6 +125,8 @@ export async function buildPreview(
       target: "es2022",
       jsx: "automatic",
       minify: true,
+      // Component names survive minifying, so the story's JSX can say <Button>.
+      keepNames: true,
       legalComments: "none",
       logLevel: "silent",
       define: { "process.env.NODE_ENV": '"production"' },

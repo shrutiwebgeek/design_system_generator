@@ -268,6 +268,16 @@ export interface PreviewSelectMessage {
   tokenValues: TokenValues;
 }
 
+/** Frame → tool, after every draw: the open story's JSX, for the Code tab's button.tsx. */
+export interface PreviewSnippetMessage {
+  type: "dsg-preview:snippet";
+  story: string;
+  /** The JSX, one string per line, without the props the narrowed component bakes in. */
+  code: string;
+  /** Components it uses besides the root one, e.g. PlusIcon. */
+  components: string[];
+}
+
 /** Frame → tool, when its own mode button switches modes, so the tool can keep the choice. */
 export interface PreviewModeMessage {
   type: "dsg-preview:mode";

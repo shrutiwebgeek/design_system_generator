@@ -12,6 +12,8 @@ declare module "preview:config" {
     tokens: ComponentTokenInfo[];
     /** Per component prop, a note for each option, e.g. { size: { xs: "24px" } }. */
     details: Record<string, Record<string, string>>;
+    /** The cva props (variant, size): built into the Code tab's narrowed component. */
+    cvaProps: string[];
   };
   export default config;
 }

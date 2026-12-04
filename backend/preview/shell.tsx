@@ -4,6 +4,7 @@
 import { isSelectMessage } from "@dsg/design-data/preview-messages";
 import type {
   PreviewModeMessage,
+  PreviewSnippetMessage,
   PreviewReadyMessage,
   StoryArgs,
   TokenValues,
@@ -13,6 +14,7 @@ import { args as storyArgs, controls, render, stories } from "preview:stories";
 import { StrictMode, useEffect, useLayoutEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { ModeIcon } from "./icons/mode-icon";
+import { storySnippet } from "./snippet";
 import { stage, stylesFor, toolbar } from "./styles/shell.styles";
 
 /** The preview opens in dark when the tokens have it: a big light canvas is hard on the eyes. */
@@ -68,7 +70,9 @@ const shownControls = Object.fromEntries(
   }),
 );
 
-function post(message: PreviewReadyMessage | PreviewModeMessage): void {
+function post(
+  message: PreviewReadyMessage | PreviewModeMessage | PreviewSnippetMessage,
+): void {
   window.parent.postMessage(message, "*");
 }
 
@@ -120,6 +124,17 @@ function Preview() {
 
   const story = stories.find((s) => s.name === storyName) ?? stories[0];
   const draw = story?.render ?? render;
+
+  // After every draw: the story's JSX, for the Code tab's button.tsx.
+  useEffect(() => {
+    if (!story) return;
+    const element = draw(args, story.props ?? {});
+    post({
+      type: "dsg-preview:snippet",
+      story: story.name,
+      ...storySnippet(element, config.cvaProps),
+    });
+  }, [story, draw, args]);
   const styles = stylesFor(mode);
   return (
     <div data-canvas="" className={styles.canvas}>
