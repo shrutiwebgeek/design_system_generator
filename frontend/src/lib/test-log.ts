@@ -44,7 +44,7 @@ export function testLog(
   if (error)
     return [command, `${red("✗")} the tests couldn't run: ${error}`].join("\n");
   if (!result)
-    return `${gray("❯")} Run tests runs ${file} on the generated ${component}, the one in the download.`;
+    return `${gray("❯")} "Run Tests" runs tests defined in ${file} file written for ${component} component.`;
   return [
     command,
     ...result.tests.flatMap(testLines),

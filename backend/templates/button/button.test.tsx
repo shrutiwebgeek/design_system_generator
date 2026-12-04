@@ -1,8 +1,5 @@
-// Predefined test for Button. It runs against the raw template here, and ships
-// next to the generated button.tsx in downloads, so it must pass for both.
-//
-// Test behaviour, not classes: class strings change with every token upload.
-// Run: pnpm --filter backend test:templates
+// Predefined test for Button. Note the class strings change with every token change.
+// Run: pnpm --filter backend test:templates to run the test in terminal, otherwise use the "Run Tests" button
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createRef, type FormEvent } from "react";

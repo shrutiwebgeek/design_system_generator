@@ -23,7 +23,7 @@ export function terminalLog(
   warnings: RewriteWarning[],
 ): string {
   return [
-    `${gray("❯")} rewriting ${source} onto your tokens`,
+    `${gray("❯")} wrote ${source} component from pre-defined tokens. Warning displays token that couldn't be mapped.`,
     ...warnings.flatMap(warningLines),
     `${green("✔")} ${summary(warnings.length)}`,
   ].join("\n");

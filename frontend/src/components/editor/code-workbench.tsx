@@ -96,7 +96,7 @@ export function CodeWorkbench({
                 className={styles.runButton}
               >
                 <PlayIcon aria-hidden="true" />
-                {testRun.running ? "Running…" : "Run tests"}
+                {testRun.running ? "Running…" : "Run Tests"}
               </button>
             }
             onClose={closeTerminal}
