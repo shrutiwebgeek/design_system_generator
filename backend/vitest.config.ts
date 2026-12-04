@@ -3,8 +3,16 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 import { generateFixtures } from "./vitest.generated-setup.ts";
 
-// Regenerated on every run, before test files are collected.
-await generateFixtures();
+declare global {
+  // The fixture run for this process, shared by every load of this file.
+  var dsgFixtures: Promise<void> | undefined;
+}
+
+// Regenerated on every run, before test files are collected. Vitest also loads this
+// file once per project, all at the same time in one process, and parallel runs
+// deleted each other's files (ENOTEMPTY, seen 2026-12-03). So: generate once.
+globalThis.dsgFixtures ??= generateFixtures();
+await globalThis.dsgFixtures;
 
 export default defineConfig({
   test: {
