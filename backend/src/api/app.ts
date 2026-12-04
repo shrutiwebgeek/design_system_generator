@@ -11,6 +11,7 @@ import {
   type ComponentSummary,
   type GenerateRequest,
   type GenerateResponse,
+  type TestRunResponse,
   type Tier,
   type TokenFile,
 } from "@dsg/design-data";
@@ -25,6 +26,7 @@ import {
   NoStoriesError,
   PreviewBuildError,
 } from "../preview/build-preview.ts";
+import { runComponentTests } from "../test-runner/run-tests.ts";
 
 /** Shallow shape check. Deep validation (aliases, mode parity, contrast) is the token validator's job. */
 function isTokenFile(value: unknown): value is TokenFile {
@@ -98,7 +100,12 @@ const componentRoute =
     }
   };
 
-export function createApp() {
+interface AppOptions {
+  /** Runs a component's predefined test; tests pass a stub (a real run spawns Vitest). */
+  runTests?: (source: string) => Promise<TestRunResponse>;
+}
+
+export function createApp({ runTests = runComponentTests }: AppOptions = {}) {
   const app = express();
   app.use(express.json({ limit: "1mb" }));
 
@@ -152,6 +159,24 @@ export function createApp() {
       );
       res.type("html").send(html);
     }),
+  );
+
+  // The Code tab's Run tests button. No tokens: the tests check behaviour, not classes.
+  app.post<{ source: string }>(
+    "/api/components/:source/test",
+    async (req, res) => {
+      try {
+        res.json((await runTests(req.params.source)) satisfies TestRunResponse);
+      } catch (err) {
+        if (err instanceof TemplateNotFoundError)
+          res.status(404).json({ error: err.message } satisfies ApiError);
+        else
+          res.status(500).json({
+            error: "The tests couldn't run",
+            detail: err instanceof Error ? err.message : String(err),
+          } satisfies ApiError);
+      }
+    },
   );
 
   // Malformed JSON bodies and anything unexpected end up here instead of an HTML stack trace.

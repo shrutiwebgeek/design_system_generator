@@ -196,6 +196,25 @@ export interface GenerateResponse {
   warnings: RewriteWarning[];
 }
 
+/** One test from a run: where it sits, how it went, and why it failed. */
+export interface TestResult {
+  /** The describe blocks, then the test's own name. */
+  path: string[];
+  status: "passed" | "failed" | "skipped";
+  durationMs: number | null;
+  /** The failure without its stack: the assertion and its diff. */
+  failure: string | null;
+}
+
+/** POST /api/components/:source/test: the predefined test, run on the generated component. */
+export interface TestRunResponse {
+  file: string;
+  tests: TestResult[];
+  /** A failure outside any test, e.g. the file didn't load. */
+  error: string | null;
+  durationMs: number;
+}
+
 export interface ApiError {
   error: string;
   detail?: string;

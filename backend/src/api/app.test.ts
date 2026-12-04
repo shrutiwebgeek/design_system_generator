@@ -5,8 +5,10 @@ import {
   type ApiError,
   type ComponentSummary,
   type GenerateResponse,
+  type TestRunResponse,
 } from "@dsg/design-data";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { TemplateNotFoundError } from "../generator/generate.ts";
 import { createApp } from "./app.ts";
 
 let server: Server;
@@ -159,5 +161,58 @@ describe("POST /api/components/:source/preview", () => {
     const res = await post("/api/components/button/preview", { tokens });
     expect(res.status).toBe(422);
     expect(res.headers.get("content-type")).toMatch(/application\/json/);
+  });
+});
+
+describe("POST /api/components/:source/test", () => {
+  // A stub runner: a real run spawns Vitest, which would regenerate the
+  // .generated/ folder this test run is using.
+  const run: TestRunResponse = {
+    file: "button.test.tsx",
+    tests: [
+      {
+        path: ["Button", "renders"],
+        status: "passed",
+        durationMs: 3,
+        failure: null,
+      },
+    ],
+    error: null,
+    durationMs: 40,
+  };
+  let stubServer: Server;
+  let stubBase: string;
+  beforeAll(async () => {
+    const app = createApp({
+      runTests: async (source) => {
+        if (source !== "button")
+          throw new TemplateNotFoundError(`No predefined test for "${source}"`);
+        return run;
+      },
+    });
+    stubServer = app.listen(0);
+    await new Promise<void>((resolve) => stubServer.once("listening", resolve));
+    stubBase = `http://localhost:${(stubServer.address() as AddressInfo).port}`;
+  });
+  afterAll(
+    () => new Promise<void>((resolve) => stubServer.close(() => resolve())),
+  );
+
+  // The run's results come back as they are; the tool turns them into terminal lines.
+  it("returns the run's results", async () => {
+    const res = await fetch(`${stubBase}/api/components/button/test`, {
+      method: "POST",
+    });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual(run);
+  });
+
+  // A component without a predefined test is a 404, like a missing template.
+  it("answers 404 without a predefined test", async () => {
+    const res = await fetch(`${stubBase}/api/components/badge/test`, {
+      method: "POST",
+    });
+    expect(res.status).toBe(404);
+    expect(((await res.json()) as ApiError).error).toContain("badge");
   });
 });
