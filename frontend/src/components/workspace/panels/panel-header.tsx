@@ -36,7 +36,7 @@ function PanelActions({ fullScreen, onFullScreenChange }: FullScreenProps) {
       <IconTip label="Download: coming soon">
         <Button
           variant="ghost"
-          size="icon-sm"
+          size="icon"
           disabled
           focusableWhenDisabled
           aria-label="Download (coming soon)"
@@ -48,7 +48,7 @@ function PanelActions({ fullScreen, onFullScreenChange }: FullScreenProps) {
       <IconTip label={fullScreen ? "Exit full screen (Esc)" : "Full screen"}>
         <Button
           variant="ghost"
-          size="icon-sm"
+          size="icon"
           aria-label={fullScreen ? "Exit full screen" : "Full screen"}
           onClick={() => onFullScreenChange(!fullScreen)}
         >

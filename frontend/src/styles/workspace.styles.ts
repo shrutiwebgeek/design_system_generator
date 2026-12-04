@@ -14,8 +14,9 @@ export const main = cn(column, "min-w-0 flex-1");
 export const tabs = cn(fill, "gap-0");
 
 // Header: flat tabs on a bar, like Storybook's addon panel
+/** 48px (her call): the tabs fill it; the icon buttons are 36px, 6px from each edge. */
 export const panelHeader =
-  "flex h-10 shrink-0 items-stretch justify-between border-b bg-card ps-1 pe-2";
+  "flex h-12 shrink-0 items-stretch justify-between border-b bg-card ps-1 pe-1.5";
 export const tabList =
   "h-full gap-0 rounded-none p-0 group-data-horizontal/tabs:h-full";
 /**
@@ -23,7 +24,7 @@ export const tabList =
  * The underline sits on the header's bottom edge (shadcn puts it 5px below the tab).
  */
 export const tab = cn(
-  "h-full flex-none rounded-none px-3 text-muted-foreground",
+  "h-full flex-none rounded-none px-4 text-muted-foreground",
   "group-data-horizontal/tabs:after:bottom-0",
 );
 export const panelActions = "flex items-center gap-1";
