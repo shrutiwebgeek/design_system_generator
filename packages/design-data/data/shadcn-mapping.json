@@ -395,7 +395,7 @@
           "variant": "destructive",
           "default": {
             "*": "color.feedback.danger / 10%",
-            "dark": "color.feedback.danger / 20%"
+            "dark": "primitive.color.red.600 / 30%"
           }
         },
         "destructive.foreground": {
@@ -405,7 +405,8 @@
           "kind": "color",
           "variant": "destructive",
           "default": {
-            "*": "color.feedback.danger"
+            "*": "color.feedback.danger",
+            "dark": "primitive.color.red.300"
           }
         },
         "destructive.border": {
@@ -426,7 +427,7 @@
           "variant": "destructive",
           "default": {
             "*": "color.feedback.danger / 20%",
-            "dark": "color.feedback.danger / 30%"
+            "dark": "primitive.color.red.600 / 40%"
           }
         },
         "link.background": {
