@@ -65,13 +65,11 @@ describe("POST /api/components/:source/generate", () => {
     const res = await post("/api/components/button/generate", {});
     expect(res.status).toBe(200);
     const body = (await res.json()) as GenerateResponse;
+    // The stories only drive the preview: they're neither shown nor downloaded.
     expect(Object.keys(body.files).sort()).toEqual([
-      "button.stories.tsx",
       "button.test.tsx",
       "button.tsx",
     ]);
-    // Stories ship next to the component, as its usage reference.
-    expect(body.files["button.stories.tsx"]).toContain("export const stories");
     expect(body.files["button.tsx"]).toContain('from "@/lib/utils"');
     expect(body.warnings.map((w) => w.reason)).toEqual([
       "arbitrary",
@@ -79,7 +77,7 @@ describe("POST /api/components/:source/generate", () => {
     ]);
   });
 
-  it("leaves the shared files out: they come with the download", async () => {
+  it("leaves the shared files and the stories out", async () => {
     const res = await post("/api/components/button/generate", {});
     const body: unknown = await res.json();
     expect(Object.keys(body as object).sort()).toEqual([

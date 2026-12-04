@@ -39,7 +39,7 @@ async function shellSources(): Promise<string[]> {
 
 /**
  * Builds one self-contained HTML document: the *generated* component and its
- * *generated* stories (the same code a download contains), bundled with React
+ * *generated* stories (rewritten like the component), bundled with React
  * and Base UI, plus Tailwind CSS compiled against the generated theme.
  */
 export async function buildPreview(
@@ -49,8 +49,8 @@ export async function buildPreview(
   label: string,
 ): Promise<string> {
   const generated = await generateComponent(source, tokens, mapping);
-  const stories = generated.files[`${source}.stories.tsx`];
-  if (stories === undefined) {
+  const { stories } = generated;
+  if (stories === null) {
     throw new NoStoriesError(`No preview stories for "${source}"`);
   }
 

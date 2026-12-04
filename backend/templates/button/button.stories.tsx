@@ -1,6 +1,6 @@
 // Stories for Button: one button each, one per variant, plus an icon button and a
-// button with an icon. The preview shows them, the Controls panel changes their
-// args, and they ship next to the generated button.tsx as a usage reference.
+// button with an icon. The preview shows them and the Controls panel changes their
+// args. They stay in the tool: not on the Code tab, not in the download.
 import type { ComponentProps, ReactNode, SVGProps } from "react";
 import { Button } from "./button";
 

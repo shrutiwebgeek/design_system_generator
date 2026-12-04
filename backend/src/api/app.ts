@@ -129,8 +129,8 @@ export function createApp() {
         tokens,
         mapping,
       );
-      // Picked by name: the generated object also has `shared`, which would fit this
-      // type and go out with it. Those files come with the download.
+      // Picked by name: the generated object also has `shared` and `stories`, which
+      // would fit this type and go out with it. Neither is for the tool to show.
       res.json({ source, files, warnings } satisfies GenerateResponse);
     }),
   );

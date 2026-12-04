@@ -78,10 +78,12 @@ function dependenciesFor(meta: TemplateMeta): Record<string, string> {
   );
 }
 
-/** Everything the generator makes. The preview and the download need `shared`; the API response doesn't carry it. */
+/** Everything the generator makes. The API response carries neither `shared` nor `stories`. */
 export interface GeneratedComponent extends GenerateResponse {
   /** Files every component needs once: theme.css, lib/utils.ts, dependencies.json. */
   shared: Record<string, string>;
+  /** The stories file, for the preview only: not shown, not downloaded. null without one. */
+  stories: string | null;
 }
 
 /**
@@ -122,15 +124,19 @@ export async function generateComponent(
   const test = await readOptional(source, testFile);
   if (test !== null) files[testFile] = test;
 
-  // Stories are a usage reference that ships, so any layout classes in them go
-  // through the same rewrite as the component (gap-2 → gap-ds-sm).
+  // Stories drive the preview and the Controls panel only (her call, 2026-12-03:
+  // not on the Code tab, not in the download). Their layout classes still go
+  // through the rewrite, so the preview matches the tokens (gap-2 → gap-ds-sm),
+  // but their warnings stay out of the terminal, which reports on what ships.
   const storiesFile = `${source}.stories.tsx`;
-  const stories = await readOptional(source, storiesFile);
-  if (stories !== null) addRewritten(storiesFile, stories);
+  const storiesCode = await readOptional(source, storiesFile);
+  const stories =
+    storiesCode === null ? null : rewriteSource(storiesCode, storiesFile).code;
 
   return {
     source,
     files,
+    stories,
     shared: {
       "theme.css": themeCss,
       "lib/utils.ts": generateUtilsFile(mapping),

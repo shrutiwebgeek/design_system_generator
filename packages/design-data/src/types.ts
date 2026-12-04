@@ -155,7 +155,7 @@ export interface GenerateRequest {
 /** What the tool shows. The files every component shares come with the download instead. */
 export interface GenerateResponse {
   source: string;
-  /** The component, its stories and its predefined test, keyed by file name. */
+  /** The component and its predefined test, keyed by file name. */
   files: Record<string, string>;
   warnings: RewriteWarning[];
 }
