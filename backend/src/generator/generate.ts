@@ -2,6 +2,9 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { GenerateResponse, Mapping, TokenFile } from "@dsg/design-data";
 import backendPackage from "../../package.json" with { type: "json" };
+import { cvaHeights } from "./size-heights.ts";
+import { storyCodeOf } from "./story-code.ts";
+import { storyHelpersIn } from "./story-helpers.ts";
 import { storyNamesIn } from "./story-names.ts";
 import { generateUtilsFile } from "./merge/utils-file.ts";
 import { applyClassSwaps } from "./rewrite/class-swaps.ts";
@@ -133,9 +136,26 @@ export async function generateComponent(
   const stories =
     storiesCode === null ? null : rewriteSource(storiesCode, storiesFile).code;
 
+  // The Code tab's view of the component for one story (story-code.ts), with the
+  // components the stories define for themselves (story-helpers.ts).
+  const component = files[own];
+  const narrowed =
+    component === undefined
+      ? null
+      : storyCodeOf(
+          component,
+          source,
+          cvaHeights(component, tokens, mapping, "size"),
+        );
+  const storyCode = narrowed && {
+    ...narrowed,
+    helpers: stories === null ? {} : storyHelpersIn(stories),
+  };
+
   return {
     source,
     files,
+    storyCode,
     stories,
     shared: {
       "theme.css": themeCss,

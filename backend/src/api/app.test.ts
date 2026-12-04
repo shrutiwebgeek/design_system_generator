@@ -70,6 +70,10 @@ describe("POST /api/components/:source/generate", () => {
       "button.test.tsx",
       "button.tsx",
     ]);
+    // The Code tab's one-story view of button.tsx.
+    expect(body.storyCode?.sections["variant.outline"]).toContain(
+      "bg-button-outline-bg",
+    );
     expect(body.files["button.tsx"]).toContain('from "@/lib/utils"');
     expect(body.warnings.map((w) => w.reason)).toEqual([
       "arbitrary",
@@ -83,6 +87,7 @@ describe("POST /api/components/:source/generate", () => {
     expect(Object.keys(body as object).sort()).toEqual([
       "files",
       "source",
+      "storyCode",
       "warnings",
     ]);
   });

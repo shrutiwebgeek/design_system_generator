@@ -124,14 +124,19 @@ export function createApp() {
   app.post(
     "/api/components/:source/generate",
     componentRoute(async (source, tokens, res) => {
-      const { files, warnings } = await generateComponent(
+      const { files, storyCode, warnings } = await generateComponent(
         source,
         tokens,
         mapping,
       );
       // Picked by name: the generated object also has `shared` and `stories`, which
       // would fit this type and go out with it. Neither is for the tool to show.
-      res.json({ source, files, warnings } satisfies GenerateResponse);
+      res.json({
+        source,
+        files,
+        storyCode,
+        warnings,
+      } satisfies GenerateResponse);
     }),
   );
 

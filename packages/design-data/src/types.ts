@@ -152,11 +152,34 @@ export interface GenerateRequest {
   tokens?: TokenFile;
 }
 
+/**
+ * The component narrowed to one story, for the Code tab: no cva, one variant, one
+ * size. The tool puts the story's sections between `head` and `tail`.
+ */
+export interface StoryCode {
+  /** The file without its cva call, up to where the class lines go. */
+  head: string;
+  /** The rest of the file, from the props passed through (className). */
+  tail: string;
+  /** Commented class lines per cva entry: "base", "variant.outline", "size.lg". */
+  sections: Record<string, string>;
+  /** Components the stories define for themselves (an inline icon), by name. */
+  helpers: Record<string, StoryHelper>;
+}
+
+/** A component from the stories file, with the import lines it needs. */
+export interface StoryHelper {
+  imports: string[];
+  code: string;
+}
+
 /** What the tool shows. The files every component shares come with the download instead. */
 export interface GenerateResponse {
   source: string;
   /** The component and its predefined test, keyed by file name. */
   files: Record<string, string>;
+  /** null when the component has no cva call to narrow. */
+  storyCode: StoryCode | null;
   warnings: RewriteWarning[];
 }
 
