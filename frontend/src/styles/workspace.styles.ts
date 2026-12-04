@@ -24,7 +24,7 @@ export const tabList =
  * The underline sits on the header's bottom edge (shadcn puts it 5px below the tab).
  */
 export const tab = cn(
-  "h-full flex-none rounded-none px-4 text-muted-foreground",
+  "h-full flex-none cursor-pointer rounded-none px-2.5 text-muted-foreground",
   "group-data-horizontal/tabs:after:bottom-0",
 );
 export const panelActions = "flex items-center gap-1";
