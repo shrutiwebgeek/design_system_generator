@@ -5,20 +5,15 @@ import type {
 import type { UseQueryResult } from "@tanstack/react-query";
 import { lazy, Suspense, type ReactNode } from "react";
 import { ErrorBoundary } from "@/components/error-boundary/error-boundary";
-import { codeFiles, testFiles } from "@/lib/editor-files";
+import { codeFiles } from "@/lib/editor-files";
 import type { StorySelection } from "@/lib/preview-story";
 import { editorPanel } from "@/styles/workspace.styles";
 import { PanelStatus } from "./panel-status";
 
-// The editor pulls in Shiki; load it the first time Code or Tests opens.
+// The editor pulls in Shiki; load it the first time Code opens.
 const CodeWorkbench = lazy(() =>
   import("@/components/editor/code-workbench").then((m) => ({
     default: m.CodeWorkbench,
-  })),
-);
-const FileEditor = lazy(() =>
-  import("@/components/editor/file-editor/file-editor").then((m) => ({
-    default: m.FileEditor,
   })),
 );
 
@@ -56,20 +51,11 @@ export function CodePanel({
   );
 }
 
-/** The predefined test, read only. */
-export function TestsPanel({ generated }: GeneratedProps) {
-  return (
-    <EditorPanel generated={generated}>
-      {(data) => <FileEditor files={testFiles(data)} />}
-    </EditorPanel>
-  );
-}
-
 interface EditorPanelProps extends GeneratedProps {
   children: (data: GenerateResponse) => ReactNode;
 }
 
-/** The dark area behind both: waits for the generated files, then for the editor. */
+/** The dark area behind the editor: waits for the generated files, then for the editor. */
 function EditorPanel({ generated, children }: EditorPanelProps) {
   return (
     <div className={editorPanel}>{editorContent(generated, children)}</div>

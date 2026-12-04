@@ -106,7 +106,7 @@
   --sidebar-ring: var(--ring);
 
   /*
-   * Code and Tests: a VS Code Dark+ editor, and its terminal for rewrite warnings.
+   * Code: a VS Code Dark+ editor, and its terminal for rewrite warnings.
    * Values are VS Code's Dark+ defaults (from training, not checked against its source);
    * token colors come from Shiki's dark-plus theme (src/lib/highlighter.tsx).
    */

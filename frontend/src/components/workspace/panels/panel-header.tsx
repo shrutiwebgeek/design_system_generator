@@ -9,7 +9,7 @@ interface FullScreenProps {
   onFullScreenChange: (fullScreen: boolean) => void;
 }
 
-/** Preview / Code / Tests, flat and underlined. */
+/** Preview / Code, flat and underlined. */
 export function PanelHeader(fullScreenProps: FullScreenProps) {
   return (
     <div className={styles.panelHeader}>
@@ -19,9 +19,6 @@ export function PanelHeader(fullScreenProps: FullScreenProps) {
         </TabsTrigger>
         <TabsTrigger value="code" className={styles.tab}>
           Code
-        </TabsTrigger>
-        <TabsTrigger value="tests" className={styles.tab}>
-          Tests
         </TabsTrigger>
       </TabsList>
       <PanelActions {...fullScreenProps} />

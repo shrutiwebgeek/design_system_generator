@@ -10,8 +10,6 @@ export interface EditorFile {
   code: string;
 }
 
-const testFileOf = (source: string): string => `${source}.test.tsx`;
-
 /**
  * Code tab: the component for the open story, ready to paste (story-file.ts in
  * design-data), then the predefined test. The whole component shows until the
@@ -36,11 +34,4 @@ export function codeFiles(
       name,
       code: name === own ? (narrowed ?? code) : code,
     }));
-}
-
-/** Tests tab: the predefined test, when the template has one. */
-export function testFiles({ source, files }: GenerateResponse): EditorFile[] {
-  const name = testFileOf(source);
-  const code = files[name];
-  return code === undefined ? [] : [{ name, code }];
 }

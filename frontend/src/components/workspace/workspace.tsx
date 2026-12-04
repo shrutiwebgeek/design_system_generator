@@ -10,7 +10,7 @@ import { isWorkspaceTab, type WorkspaceTab } from "@/lib/workspace-tab";
 import * as styles from "@/styles/workspace.styles";
 import { ControlsPanel } from "./controls/controls-panel";
 import { PanelHeader } from "./panels/panel-header";
-import { CodePanel, TestsPanel } from "./panels/editor-panel";
+import { CodePanel } from "./panels/editor-panel";
 import { PreviewPanel } from "./panels/preview-panel";
 
 interface WorkspaceProps {
@@ -80,9 +80,6 @@ export function Workspace({
               openFile={openFile}
               onOpenFileChange={setOpenFile}
             />
-          </TabsContent>
-          <TabsContent value="tests" className={styles.panel}>
-            <TestsPanel generated={generated} />
           </TabsContent>
         </Tabs>
       </main>
