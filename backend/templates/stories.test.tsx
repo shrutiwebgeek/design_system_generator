@@ -1,5 +1,5 @@
 // Every template's stories must render and describe their controls correctly: they
-// power the preview and the Controls panel, and ship as a usage reference. Runs
+// power the preview, the Controls panel and the story in the Code tab's file. Runs
 // against the raw templates.
 import { isStoryArgs, isStoryControl } from "@dsg/design-data/preview-messages";
 import type { StoryArgs, StoryControl } from "@dsg/design-data/types";
