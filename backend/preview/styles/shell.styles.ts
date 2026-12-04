@@ -7,7 +7,12 @@ const cx = (...parts: string[]): string => parts.join(" ");
 const focusOutline =
   "outline-none focus-visible:outline-2 focus-visible:outline-offset-2";
 
-const canvasBase = "flex min-h-screen flex-col text-foreground";
+/**
+ * The canvas scrolls, not the page: a transparent scrollbar track shows its own
+ * element's background, and the page's own scrollbar would show the tool's panel
+ * behind the frame instead (seen in Chrome, 2026-12-04).
+ */
+const canvasBase = "flex h-screen flex-col overflow-auto text-foreground";
 
 /** Outline only: no fill, a border and icon that contrast with the canvas. */
 const modeButtonBase = cx(
@@ -23,7 +28,12 @@ const modeButtonBase = cx(
  * background. Button border #525252 is 5.92:1 on the grey, icon #171717 13.58.
  */
 const light = {
-  canvas: cx(canvasBase, "bg-[#e0e0e0]"),
+  // Scrollbar: a 30% thumb, like the mode button's outline, on a transparent track.
+  canvas: cx(
+    canvasBase,
+    "bg-[#e0e0e0]",
+    "[scrollbar-color:#0000004d_transparent]",
+  ),
   modeButton: cx(
     modeButtonBase,
     "border-[#525252] text-[#171717]",
@@ -36,7 +46,11 @@ const light = {
  * holds on any dark background: border 9.13:1 on the default #0F172A, icon 17.85.
  */
 const dark = {
-  canvas: cx(canvasBase, "bg-background"),
+  canvas: cx(
+    canvasBase,
+    "bg-background",
+    "[scrollbar-color:#ffffff4d_transparent]",
+  ),
   modeButton: cx(
     modeButtonBase,
     "border-[#ffffffb3] text-[#ffffff]",
