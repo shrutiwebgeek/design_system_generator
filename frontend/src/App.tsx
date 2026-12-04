@@ -11,6 +11,7 @@ import * as styles from "./styles/app.styles";
 function App() {
   const components = useComponents();
   const { component, selected, select } = useSelection(components.data);
+  // Picking another story keeps the open tab: Code follows the story too.
   const [tab, setTab] = useState<WorkspaceTab>("preview");
   // Lives here, not in Workspace, so dark mode stays on when switching components.
   const [mode, setMode] = useState<string | null>(null);
@@ -23,10 +24,7 @@ function App() {
         <ComponentSidebar
           components={components}
           selected={selected}
-          onSelect={(next) => {
-            select(next);
-            setTab("preview");
-          }}
+          onSelect={select}
           hidden={fullScreen}
         />
         {component && selected ? (
