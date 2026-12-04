@@ -1,8 +1,12 @@
-import type { GenerateResponse } from "@dsg/design-data/types";
+import type {
+  GenerateResponse,
+  PreviewSnippetMessage,
+} from "@dsg/design-data/types";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { lazy, Suspense, type ReactNode } from "react";
 import { ErrorBoundary } from "@/components/error-boundary/error-boundary";
 import { codeFiles, testFiles } from "@/lib/editor-files";
+import type { StorySelection } from "@/lib/preview-story";
 import { editorPanel } from "@/styles/workspace.styles";
 import { PanelStatus } from "./panel-status";
 
@@ -23,18 +27,27 @@ interface GeneratedProps {
 }
 
 interface CodePanelProps extends GeneratedProps {
+  /** The open story's variant and size; null until the preview has loaded. */
+  selection: StorySelection | null;
+  /** The open story's JSX from the preview; null until it has drawn. */
+  snippet: PreviewSnippetMessage | null;
   openFile: string;
   onOpenFileChange: (name: string) => void;
 }
 
-/** The generated files, with the rewrite warnings in a terminal. */
-export function CodePanel({ generated, ...editor }: CodePanelProps) {
+/** The component for the open story and its test, with the rewrite warnings in a terminal. */
+export function CodePanel({
+  generated,
+  selection,
+  snippet,
+  ...editor
+}: CodePanelProps) {
   return (
     <EditorPanel generated={generated}>
       {(data) => (
         <CodeWorkbench
           {...editor}
-          files={codeFiles(data)}
+          files={codeFiles(data, selection, snippet)}
           source={data.source}
           warnings={data.warnings}
         />

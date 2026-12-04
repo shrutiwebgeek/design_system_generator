@@ -5,7 +5,7 @@ import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { usePreviewFrame } from "@/hooks/use-preview-frame";
 import { useTokenEdits } from "@/hooks/use-token-edits";
 import type { ReadyComponent } from "@/lib/component-catalog";
-import { shownStory } from "@/lib/preview-story";
+import { shownStory, storySelection } from "@/lib/preview-story";
 import { isWorkspaceTab, type WorkspaceTab } from "@/lib/workspace-tab";
 import * as styles from "@/styles/workspace.styles";
 import { ControlsPanel } from "./controls/controls-panel";
@@ -41,7 +41,7 @@ export function Workspace({
   // The Controls panel's args, shared by every story: Text set once shows on all of them.
   const [editedArgs, setEditedArgs] = useState<StoryArgs | null>(null);
   const tokens = useTokenEdits(source);
-  const { frameRef, info } = usePreviewFrame({
+  const { frameRef, info, snippet } = usePreviewFrame({
     story,
     args: editedArgs,
     tokenEdits: tokens.edits,
@@ -50,6 +50,7 @@ export function Workspace({
   });
   // Lives here, not in the Code panel, which unmounts when another tab opens.
   const [openFile, setOpenFile] = useState(`${source}.tsx`);
+  const args = editedArgs ?? info?.args;
 
   return (
     <>
@@ -72,6 +73,10 @@ export function Workspace({
           <TabsContent value="code" className={styles.panel}>
             <CodePanel
               generated={generated}
+              selection={
+                info && args ? storySelection(info, story, args) : null
+              }
+              snippet={snippet}
               openFile={openFile}
               onOpenFileChange={setOpenFile}
             />
@@ -85,7 +90,7 @@ export function Workspace({
         <ControlsPanel
           info={info}
           story={info ? shownStory(info, story) : undefined}
-          args={editedArgs ?? info?.args}
+          args={args}
           onArgsChange={setEditedArgs}
           mode={mode ?? info?.mode}
           tokens={tokens}

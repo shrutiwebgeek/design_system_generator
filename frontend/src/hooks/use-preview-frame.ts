@@ -1,10 +1,12 @@
 import {
   isModeMessage,
   isReadyMessage,
+  isSnippetMessage,
 } from "@dsg/design-data/preview-messages";
 import type {
   PreviewReadyMessage,
   PreviewSelectMessage,
+  PreviewSnippetMessage,
   StoryArgs,
 } from "@dsg/design-data/types";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
@@ -26,7 +28,8 @@ interface PreviewFrameOptions {
 /**
  * The tool's side of the preview protocol (types in @dsg/design-data/types): keeps
  * the frame on the tool's story, args, token edits and mode. Returns the ref for the iframe and
- * what the frame reported (its stories and controls), null until it has loaded.
+ * what the frame reported: its stories and controls, and the open story's JSX. Both
+ * are null until the frame has loaded.
  */
 export function usePreviewFrame({
   story,
@@ -39,12 +42,15 @@ export function usePreviewFrame({
   // null until the frame reports in. Replaced on every frame reload (a new srcDoc),
   // which is the cue to send the current selection again.
   const [info, setInfo] = useState<PreviewReadyMessage | null>(null);
+  // The open story's JSX, for the Code tab's file; null until the frame draws.
+  const [snippet, setSnippet] = useState<PreviewSnippetMessage | null>(null);
 
   // Reads the latest onModeChange without re-subscribing when it changes.
   const onMessage = useEffectEvent((event: MessageEvent<unknown>) => {
     // The frame's origin is opaque ("null"), so trust the sender window instead.
     if (event.source !== frameRef.current?.contentWindow) return;
     if (isReadyMessage(event.data)) setInfo(event.data);
+    else if (isSnippetMessage(event.data)) setSnippet(event.data);
     else if (isModeMessage(event.data)) onModeChange(event.data.mode);
   });
 
@@ -68,5 +74,5 @@ export function usePreviewFrame({
     frameRef.current?.contentWindow?.postMessage(message, "*");
   }, [info, story, args, tokenEdits, mode]);
 
-  return { frameRef, info };
+  return { frameRef, info, snippet };
 }
