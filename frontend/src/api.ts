@@ -3,8 +3,9 @@ import type {
   ComponentSummary,
   GenerateRequest,
   GenerateResponse,
+  TestRunResponse,
 } from "@dsg/design-data/types";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 
 const isApiError = (body: unknown): body is ApiError =>
   typeof body === "object" &&
@@ -72,5 +73,20 @@ export function usePreview(source: string, tokens?: GenerateRequest["tokens"]) {
           postTokens(tokens),
         )
       ).text(),
+  });
+}
+
+/**
+ * Runs the predefined test on the server, against the generated component. A
+ * mutation, not a query: it does work every time, and each press should run again.
+ */
+export function useRunTests(source: string) {
+  return useMutation({
+    mutationKey: ["test", source],
+    mutationFn: () =>
+      request<TestRunResponse>(
+        `/api/components/${encodeURIComponent(source)}/test`,
+        { method: "POST" },
+      ),
   });
 }

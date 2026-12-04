@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useGeneratedComponent } from "@/api";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { usePreviewFrame } from "@/hooks/use-preview-frame";
+import { useTestRun } from "@/hooks/use-test-run";
 import { useTokenEdits } from "@/hooks/use-token-edits";
 import type { ReadyComponent } from "@/lib/component-catalog";
 import { shownStory, storySelection } from "@/lib/preview-story";
@@ -50,6 +51,8 @@ export function Workspace({
   });
   // Lives here, not in the Code panel, which unmounts when another tab opens.
   const [openFile, setOpenFile] = useState(`${source}.tsx`);
+  // Here too, so the last test run's results survive switching tabs.
+  const testRun = useTestRun(source);
   const args = editedArgs ?? info?.args;
 
   return (
@@ -77,6 +80,7 @@ export function Workspace({
                 info && args ? storySelection(info, story, args) : null
               }
               snippet={snippet}
+              testRun={testRun}
               openFile={openFile}
               onOpenFileChange={setOpenFile}
             />

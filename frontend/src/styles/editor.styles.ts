@@ -62,5 +62,14 @@ export const terminalTitle = cn(
   "border-b border-editor-tab-foreground pb-0.5",
   "text-[11px] tracking-wide text-editor-tab-foreground uppercase",
 );
+export const terminalActions = "flex items-center gap-1";
+/** Run tests: a small text button beside close; dimmed while a run is going. */
+export const runButton = cn(
+  hoverLight,
+  focusInside,
+  "inline-flex h-6 items-center gap-1 rounded px-2 text-xs outline-none",
+  "text-editor-foreground disabled:opacity-60",
+  "[&_svg]:size-3.5",
+);
 export const terminalSurface = cn(codeSurface, "text-terminal-foreground");
 export const terminalCode = cn(focusInside, "flex-1 pt-1");

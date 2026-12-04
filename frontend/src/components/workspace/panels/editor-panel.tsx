@@ -6,6 +6,7 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import { lazy, Suspense, type ReactNode } from "react";
 import { ErrorBoundary } from "@/components/error-boundary/error-boundary";
 import { codeFiles } from "@/lib/editor-files";
+import type { TestRun } from "@/hooks/use-test-run";
 import type { StorySelection } from "@/lib/preview-story";
 import { editorPanel } from "@/styles/workspace.styles";
 import { PanelStatus } from "./panel-status";
@@ -26,6 +27,7 @@ interface CodePanelProps extends GeneratedProps {
   selection: StorySelection | null;
   /** The open story's JSX from the preview; null until it has drawn. */
   snippet: PreviewSnippetMessage | null;
+  testRun: TestRun;
   openFile: string;
   onOpenFileChange: (name: string) => void;
 }

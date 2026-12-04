@@ -1,10 +1,5 @@
 import type { RewriteWarning, WarningReason } from "@dsg/design-data/types";
-
-const color = (code: number) => (text: string) => `\x1b[${code}m${text}\x1b[0m`;
-const yellow = color(33);
-const green = color(32);
-// Bright black: about 3:1 on the editor, so only for decoration, never for text that matters.
-const gray = color(90);
+import { gray, green, yellow } from "./ansi";
 
 const REASONS: Readonly<Record<WarningReason, string>> = {
   snapped: "off the scale, snapped to the nearest token",
@@ -33,8 +28,3 @@ export function terminalLog(
     `${green("✔")} ${summary(warnings.length)}`,
   ].join("\n");
 }
-
-// eslint-disable-next-line no-control-regex -- matching ANSI escape sequences is the point
-const ANSI = /\x1b\[[0-9;]*m/g;
-
-export const stripAnsi = (line: string): string => line.replace(ANSI, "");
