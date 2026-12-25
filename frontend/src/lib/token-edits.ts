@@ -35,3 +35,19 @@ export const isEdited = (
   keys: string[],
   scope: string,
 ): boolean => keys.some((key) => edits[key]?.[scope] !== undefined);
+
+/** The edits with these tokens back on the theme in one mode (or "*"). */
+export function withoutScope(
+  edits: TokenEdits,
+  keys: string[],
+  scope: string,
+): TokenEdits {
+  const next: TokenEdits = {};
+  for (const [key, scopes] of Object.entries(edits)) {
+    const left = keys.includes(key)
+      ? Object.fromEntries(Object.entries(scopes).filter(([s]) => s !== scope))
+      : scopes;
+    if (Object.keys(left).length > 0) next[key] = left;
+  }
+  return next;
+}

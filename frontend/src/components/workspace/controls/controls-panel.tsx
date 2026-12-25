@@ -7,12 +7,8 @@ import type {
 import { RotateCcwIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  currentValue,
-  isEdited,
-  scopeOf,
-  type TokenEdits,
-} from "@/lib/token-edits";
+import type { TokenEditsState } from "@/hooks/use-token-edits";
+import { currentValue, isEdited, scopeOf } from "@/lib/token-edits";
 import { note } from "@/styles/atoms";
 import * as styles from "@/styles/workspace.styles";
 import { IconTip } from "../icon-tip";
@@ -27,11 +23,7 @@ interface ControlsPanelProps {
   onArgsChange: (args: StoryArgs) => void;
   /** The mode on screen: color edits apply to it. */
   mode: string | undefined;
-  tokens: {
-    edits: TokenEdits;
-    edit: (key: string, scope: string, value: string) => void;
-    reset: (keys: string[], scope: string) => void;
-  };
+  tokens: Pick<TokenEditsState, "edits" | "edit" | "reset">;
 }
 
 const capitalize = (word: string) =>
@@ -61,9 +53,13 @@ export function ControlsPanel({
       key={token.key}
       token={token}
       value={currentValue(token, tokens.edits, mode)}
-      onChange={(value) => tokens.edit(token.key, scopeOf(token, mode), value)}
+      onChange={(value) => tokens.edit(token, scopeOf(token, mode), value)}
     />
   );
+  // How a reset reads in the change history: "Reset Outline colors · light".
+  const colorGroup = story.variant
+    ? `${capitalize(story.variant)} colors`
+    : "colors";
   const others = info.modes.filter((m) => m !== mode);
   const otherPalette =
     others.length === 1
@@ -92,7 +88,7 @@ export function ControlsPanel({
             <ResetButton
               label={`Reset ${story.variant ?? ""} colors (${mode} mode)`}
               disabled={!isEdited(tokens.edits, keysOf(colors), mode)}
-              onReset={() => tokens.reset(keysOf(colors), mode)}
+              onReset={() => tokens.reset(keysOf(colors), mode, colorGroup)}
             />
           }
         >
@@ -106,7 +102,7 @@ export function ControlsPanel({
             <ResetButton
               label="Reset borders"
               disabled={!isEdited(tokens.edits, keysOf(shape), "*")}
-              onReset={() => tokens.reset(keysOf(shape), "*")}
+              onReset={() => tokens.reset(keysOf(shape), "*", "borders")}
             />
           }
         >
