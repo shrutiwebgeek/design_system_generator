@@ -64,14 +64,23 @@ export const workbenchPanel = panelColumn;
 export const divider =
   "bg-editor-border hover:bg-editor-focus focus-visible:ring-editor-focus";
 
-// Terminal
+// Bottom panel (TERMINAL, CHANGES) and the terminal in it
 export const terminal = cn(panelColumn, "flex-1 bg-editor");
 export const terminalHeader =
   "flex h-8 shrink-0 items-center justify-between ps-4 pe-2";
-export const terminalTitle = cn(
-  "border-b border-editor-tab-foreground pb-0.5",
-  "text-[11px] tracking-wide text-editor-tab-foreground uppercase",
+export const panelTabs = "flex items-center gap-4";
+/**
+ * VS Code's panel titles: small caps, the open one white and underlined, the
+ * others the inactive-tab grey (#969696, 5.6:1 on the editor).
+ */
+export const panelTab = cn(
+  focusInside,
+  "border-b border-transparent pb-0.5 outline-none",
+  "text-[11px] tracking-wide text-editor-tab-inactive-foreground uppercase",
+  "hover:text-editor-foreground",
+  "data-active:border-editor-tab-foreground data-active:text-editor-tab-foreground",
 );
+export const panelContent = cn(panelColumn, "flex-1 outline-none");
 export const terminalActions = "flex items-center gap-1";
 /** Run tests: a small text button beside close; dimmed while a run is going. */
 export const runButton = cn(

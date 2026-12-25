@@ -53,6 +53,7 @@ export function Workspace({
   const [openFile, setOpenFile] = useState(`${source}.tsx`);
   // Here too, so the last test run's results survive switching tabs.
   const testRun = useTestRun(source);
+  const changes = { log: tokens.log, onClear: tokens.clearLog };
   const args = editedArgs ?? info?.args;
 
   return (
@@ -83,6 +84,7 @@ export function Workspace({
               testRun={testRun}
               openFile={openFile}
               onOpenFileChange={setOpenFile}
+              changes={changes}
             />
           </TabsContent>
         </Tabs>

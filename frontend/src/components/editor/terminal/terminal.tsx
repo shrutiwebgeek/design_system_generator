@@ -1,5 +1,3 @@
-import { XIcon } from "lucide-react";
-import type { ReactNode } from "react";
 import {
   CodeBlock,
   CodeBlockContent,
@@ -14,31 +12,13 @@ interface TerminalProps {
   label: string;
   /** The output as ANSI text. */
   log: string;
-  /** Buttons next to close, e.g. Run tests. */
-  actions?: ReactNode;
-  onClose: () => void;
 }
 
-/** VS Code's terminal panel: the rewrite warnings, or the test results. */
-export function Terminal({ label, log, actions, onClose }: TerminalProps) {
+/** The Terminal tab's output: the rewrite warnings, or the test results. */
+export function Terminal({ label, log }: TerminalProps) {
   const lines = useHighlightedCode(log, "ansi");
   return (
     <section aria-label={label} className={styles.terminal}>
-      <div className={styles.terminalHeader}>
-        <span className={styles.terminalTitle}>Terminal</span>
-        <div className={styles.terminalActions}>
-          {actions}
-          <button
-            type="button"
-            aria-label="Close terminal"
-            title="Close terminal"
-            onClick={onClose}
-            className={styles.iconButton}
-          >
-            <XIcon />
-          </button>
-        </div>
-      </div>
       <CodeBlock className={styles.terminalSurface}>
         <CodeBlockContent className={styles.terminalCode}>
           {lines.map((line, i) => (
