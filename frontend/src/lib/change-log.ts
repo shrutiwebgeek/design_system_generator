@@ -4,7 +4,7 @@ import type { ComponentTokenInfo } from "@dsg/design-data/types";
 export const LOG_LIMIT = 100;
 
 /**
- * One row of the Changes table. The text is stored as shown, so an old row reads
+ * One row of the History table. The text is stored as shown, so an old row reads
  * the same even after the token's label or scale changes.
  */
 export interface ChangeEntry {

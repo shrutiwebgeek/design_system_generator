@@ -64,8 +64,9 @@ export const workbenchPanel = panelColumn;
 export const divider =
   "bg-editor-border hover:bg-editor-focus focus-visible:ring-editor-focus";
 
-// Bottom panel (TERMINAL, CHANGES) and the terminal in it
+// Bottom panel (TERMINAL, HISTORY) and the terminal in it
 export const terminal = cn(panelColumn, "flex-1 bg-editor");
+/** 32px: also the height of the Preview's History bar when it's closed. */
 export const terminalHeader =
   "flex h-8 shrink-0 items-center justify-between ps-4 pe-2";
 export const panelTabs = "flex items-center gap-4";
@@ -75,12 +76,17 @@ export const panelTabs = "flex items-center gap-4";
  */
 export const panelTab = cn(
   focusInside,
-  "border-b border-transparent pb-0.5 outline-none",
+  "inline-flex items-center border-b border-transparent pb-0.5 outline-none",
   "text-[11px] tracking-wide text-editor-tab-inactive-foreground uppercase",
   "hover:text-editor-foreground",
   "data-active:border-editor-tab-foreground data-active:text-editor-tab-foreground",
 );
 export const panelContent = cn(panelColumn, "flex-1 outline-none");
+/** VS Code's badge beside a panel title ("HISTORY 3"): white on a translucent grey pill. */
+export const panelCount = cn(
+  "ms-1.5 rounded-full bg-white/15 px-1.5 text-[10px] leading-4 tabular-nums",
+  "tracking-normal text-editor-tab-foreground",
+);
 export const terminalActions = "flex items-center gap-1";
 /** Run tests: a small text button beside close; dimmed while a run is going. */
 export const runButton = cn(

@@ -31,7 +31,7 @@ interface CodePanelProps extends GeneratedProps {
   testRun: TestRun;
   openFile: string;
   onOpenFileChange: (name: string) => void;
-  /** The token edit history, for the bottom panel's Changes tab. */
+  /** The token edit history, for the bottom panel's History tab. */
   changes: ChangeHistory;
 }
 

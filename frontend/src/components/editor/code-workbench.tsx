@@ -28,7 +28,7 @@ interface CodeWorkbenchProps {
   warnings: RewriteWarning[];
   /** The Run tests button's state; its results show while the test file is open. */
   testRun: TestRun;
-  /** The token edit history, for the Changes tab. */
+  /** The token edit history, for the History tab. */
   changes: ChangeHistory;
 }
 
@@ -37,7 +37,7 @@ interface CodeWorkbenchProps {
  * focus it and use the arrow keys) to resize; drag it to the bottom or press × to
  * close; the terminal button in the editor header toggles it. Its Terminal tab
  * follows the open file: the rewrite warnings for the component, the test run for
- * its test. Its Changes tab lists the token edits.
+ * its test. Its History tab lists the token edits.
  */
 export function CodeWorkbench({
   files,
@@ -88,9 +88,10 @@ export function CodeWorkbench({
       />
     ),
   };
-  const changesTab: PanelTab = {
-    value: "changes",
-    label: "Changes",
+  const historyTab: PanelTab = {
+    value: "history",
+    label: "History",
+    count: changes.log.length,
     actions: (
       <ClearHistoryButton
         tone="editor"
@@ -111,12 +112,12 @@ export function CodeWorkbench({
           actions={
             <button
               type="button"
-              aria-label="Terminal and changes"
+              aria-label="Terminal and history"
               aria-pressed={panelOpen}
               title={
                 panelOpen
-                  ? "Hide terminal and changes"
-                  : "Show terminal and changes"
+                  ? "Hide terminal and history"
+                  : "Show terminal and history"
               }
               onClick={togglePanel}
               className={styles.iconButton}
@@ -137,7 +138,7 @@ export function CodeWorkbench({
         className={styles.workbenchPanel}
       >
         <BottomPanel
-          tabs={[terminalTab, changesTab]}
+          tabs={[terminalTab, historyTab]}
           tab={panelTab}
           onTabChange={setPanelTab}
           onClose={closePanel}
