@@ -50,6 +50,8 @@ export const tipContent = cn(
 // Panels
 export const panel = "min-h-0";
 export const previewFrame = "block size-full";
+/** Each half of the Preview tab: the frame above, the change history below. */
+export const previewPane = cn(column, "min-h-0");
 /** Status text inside takes the editor's colors: the app's muted brown is ~2.5:1 here. */
 export const editorPanel = cn(
   column,
