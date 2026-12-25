@@ -1,12 +1,13 @@
 import type { RefObject } from "react";
-import type { PanelImperativeHandle } from "react-resizable-panels";
 import { ChangesPanel } from "@/components/change-log/changes-panel";
 import {
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
 } from "@/components/ui/resizable";
+import { HISTORY_BAR_PX, useChangesPanel } from "@/hooks/use-changes-panel";
 import type { ChangeHistory } from "@/lib/change-log";
+import { divider } from "@/styles/editor.styles";
 import * as styles from "@/styles/workspace.styles";
 import { PreviewPanel } from "./preview-panel";
 
@@ -14,40 +15,34 @@ interface PreviewAreaProps {
   source: string;
   label: string;
   frameRef: RefObject<HTMLIFrameElement | null>;
-  /** The Changes panel; Workspace opens it from the header's Changes button. */
-  changesRef: RefObject<PanelImperativeHandle | null>;
-  onChangesOpenChange: (open: boolean) => void;
   changes: ChangeHistory;
 }
 
 /**
- * The preview over the change history. The history starts closed (her call,
- * 2026-12-25); drag the divider or use the header's Changes button.
+ * The preview over the History accordion (her call, 2026-12-25): a dark bar at the
+ * bottom, closed at first; its arrow opens it, and the divider resizes it.
  */
-export function PreviewArea({
-  changesRef,
-  onChangesOpenChange,
-  changes,
-  ...preview
-}: PreviewAreaProps) {
+export function PreviewArea({ changes, ...preview }: PreviewAreaProps) {
+  const history = useChangesPanel();
   return (
     <ResizablePanelGroup orientation="vertical">
       <ResizablePanel minSize="20" className={styles.previewPane}>
         <PreviewPanel {...preview} />
       </ResizablePanel>
-      <ResizableHandle />
+      <ResizableHandle className={divider} />
       <ResizablePanel
-        panelRef={changesRef}
-        defaultSize={0}
+        panelRef={history.ref}
+        defaultSize={HISTORY_BAR_PX}
         minSize={96}
         collapsible
-        collapsedSize={0}
-        onResize={({ inPixels }) => onChangesOpenChange(inPixels > 0)}
+        collapsedSize={HISTORY_BAR_PX}
+        onResize={history.onResize}
         className={styles.previewPane}
       >
         <ChangesPanel
           {...changes}
-          onClose={() => changesRef.current?.collapse()}
+          open={history.open}
+          onToggle={history.toggle}
         />
       </ResizablePanel>
     </ResizablePanelGroup>

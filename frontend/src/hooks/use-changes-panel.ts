@@ -1,9 +1,12 @@
 import { useRef, useState } from "react";
 import type { PanelImperativeHandle } from "react-resizable-panels";
 
+/** The History bar's height when closed: the terminal's 32px title bar. */
+export const HISTORY_BAR_PX = 32;
+
 /**
- * The Preview tab's Changes panel: closed at first, opened from the header's
- * Changes button or by dragging its divider up.
+ * The Preview tab's History accordion: closed to its title bar at first, opened by
+ * the arrow at the bar's right end or by dragging the divider up.
  */
 export function useChangesPanel() {
   const ref = useRef<PanelImperativeHandle>(null);
@@ -12,10 +15,13 @@ export function useChangesPanel() {
   const toggle = () => {
     const panel = ref.current;
     if (!panel) return;
-    // 30%, like the terminal. expand() restores the last size, which is 0 at first.
+    // 30%, like the terminal. expand() restores the last size, which is the bar at first.
     if (panel.isCollapsed()) panel.resize("30%");
     else panel.collapse();
   };
+  // Open once it's taller than its bar; a pixel of slack for rounding.
+  const onResize = ({ inPixels }: { inPixels: number }) =>
+    setOpen(inPixels > HISTORY_BAR_PX + 1);
 
-  return { ref, open, onOpenChange: setOpen, toggle };
+  return { ref, open, toggle, onResize };
 }

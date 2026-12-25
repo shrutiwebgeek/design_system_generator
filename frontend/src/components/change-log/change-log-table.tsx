@@ -4,16 +4,10 @@ import { changeTime, fullTime } from "@/lib/change-time";
 import { cn } from "@/lib/utils";
 import * as styles from "@/styles/change-log.styles";
 
-interface ChangeLogTableProps {
-  /** Newest first. */
-  log: ChangeEntry[];
-  tone: styles.ChangeLogTone;
-}
-
 const COLUMNS = ["Time", "What", "Before", "After"] as const;
 
 /** The token edits and resets made to this component, as a table, newest first. */
-export function ChangeLogTable({ log, tone }: ChangeLogTableProps) {
+export function ChangeLogTable({ log }: { log: ChangeEntry[] }) {
   // "Today" is measured from when the panel opened, or the newest row if that's
   // later, so a change made after midnight never shows as a future date.
   const [openedAt] = useState(Date.now);
@@ -21,22 +15,22 @@ export function ChangeLogTable({ log, tone }: ChangeLogTableProps) {
 
   if (log.length === 0)
     return (
-      <p className={styles.empty[tone]}>
+      <p className={styles.empty}>
         No changes yet. Edit a color or border in the Control Panel and it shows
         up here.
       </p>
     );
 
   return (
-    <div className={styles.tableWrap[tone]}>
+    <div className={styles.tableWrap}>
       <table className={styles.table}>
         <caption className="sr-only">
-          Changes to this component, newest first
+          History of this component's edits, newest first
         </caption>
         <thead>
           <tr>
             {COLUMNS.map((name) => (
-              <th key={name} scope="col" className={styles.headCell[tone]}>
+              <th key={name} scope="col" className={styles.headCell}>
                 {name}
               </th>
             ))}
@@ -45,7 +39,7 @@ export function ChangeLogTable({ log, tone }: ChangeLogTableProps) {
         <tbody>
           {log.map(({ id, at, what, before, after }) => (
             <tr key={id}>
-              <td className={cn(styles.cell[tone], styles.nowrap)}>
+              <td className={cn(styles.cell, styles.nowrap)}>
                 <time
                   dateTime={new Date(at).toISOString()}
                   title={fullTime(at)}
@@ -53,13 +47,9 @@ export function ChangeLogTable({ log, tone }: ChangeLogTableProps) {
                   {changeTime(at, now)}
                 </time>
               </td>
-              <td className={styles.cell[tone]}>{what}</td>
-              <td className={cn(styles.cell[tone], styles.valueText)}>
-                {before}
-              </td>
-              <td className={cn(styles.cell[tone], styles.valueText)}>
-                {after}
-              </td>
+              <td className={styles.cell}>{what}</td>
+              <td className={cn(styles.cell, styles.valueText)}>{before}</td>
+              <td className={cn(styles.cell, styles.valueText)}>{after}</td>
             </tr>
           ))}
         </tbody>

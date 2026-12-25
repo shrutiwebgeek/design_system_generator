@@ -1,50 +1,35 @@
 import { cn } from "@/lib/utils";
-import { column, fill, heading, note } from "./atoms";
+import { column, fill } from "./atoms";
 
-/**
- * The Changes table has two looks: "editor" on the Code tab's dark panel (the
- * --editor tokens), "app" under the preview, on the cream like Controls.
- */
-export type ChangeLogTone = "editor" | "app";
+// The History table and the Preview tab's History bar, dark like the terminal
+// (the --editor tokens) on both tabs.
 
-const scroller = cn(fill, "overflow-auto");
-export const tableWrap: Record<ChangeLogTone, string> = {
+export const tableWrap = cn(
+  fill,
+  "overflow-auto",
   // VS Code's grey scrollbar slider on a transparent track, as in editor.styles.
-  editor: cn(scroller, "[scrollbar-color:#79797966_transparent]"),
-  app: scroller,
-};
+  "[scrollbar-color:#79797966_transparent]",
+);
 export const table = "w-full border-collapse text-left text-xs";
-
-const headBase = "sticky top-0 px-4 py-1.5 whitespace-nowrap";
-/** Column names: the inactive-tab grey on the editor (5.6:1), muted on the card (6.11:1). */
-export const headCell: Record<ChangeLogTone, string> = {
-  editor: cn(
-    headBase,
-    "bg-editor font-normal text-editor-tab-inactive-foreground",
-  ),
-  app: cn(headBase, "bg-card font-medium text-muted-foreground"),
-};
-
-const cellBase = "px-4 py-1.5 align-top";
-export const cell: Record<ChangeLogTone, string> = {
-  editor: cn(
-    cellBase,
-    "border-t border-editor-border text-terminal-foreground",
-  ),
-  app: cn(cellBase, "border-t text-foreground"),
-};
+/** Column names: the inactive-tab grey (5.6:1 on the editor). */
+export const headCell = cn(
+  "sticky top-0 px-4 py-1.5 whitespace-nowrap",
+  "bg-editor font-normal text-editor-tab-inactive-foreground",
+);
+export const cell = cn(
+  "px-4 py-1.5 align-top",
+  "border-t border-editor-border text-terminal-foreground",
+);
 /** Time, Before and After stay on one line; What wraps if the panel is narrow. */
 export const nowrap = "whitespace-nowrap tabular-nums";
 export const valueText = "font-mono whitespace-nowrap";
+export const empty = "p-4 text-xs text-editor-foreground";
 
-export const empty: Record<ChangeLogTone, string> = {
-  editor: "p-4 text-xs text-editor-foreground",
-  app: cn(note, "p-4 text-xs"),
-};
-
-// The Preview tab's panel: a title bar over the table, on the card.
-export const panel = cn(column, "size-full border-t bg-card");
-export const panelHeader =
-  "flex h-10 shrink-0 items-center justify-between ps-4 pe-1.5";
-export const panelTitle = cn(heading, "text-sm");
-export const panelActions = "flex items-center gap-1";
+// Preview's History bar: the terminal's 32px title bar, always showing, over the table.
+export const accordion = cn(column, "size-full bg-editor");
+/** The title as VS Code shows an open panel's: white small caps. */
+export const accordionTitle = cn(
+  "inline-flex items-center",
+  "text-[11px] font-normal tracking-wide text-editor-tab-foreground uppercase",
+);
+export const accordionBody = cn(column, fill);

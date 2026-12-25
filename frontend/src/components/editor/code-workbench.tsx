@@ -94,12 +94,11 @@ export function CodeWorkbench({
     count: changes.log.length,
     actions: (
       <ClearHistoryButton
-        tone="editor"
         disabled={changes.log.length === 0}
         onClear={changes.onClear}
       />
     ),
-    content: <ChangeLogTable log={changes.log} tone="editor" />,
+    content: <ChangeLogTable log={changes.log} />,
   };
 
   return (

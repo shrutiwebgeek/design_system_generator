@@ -2,7 +2,6 @@ import type { StoryArgs } from "@dsg/design-data/types";
 import { useState } from "react";
 import { useGeneratedComponent } from "@/api";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
-import { useChangesPanel } from "@/hooks/use-changes-panel";
 import { usePreviewFrame } from "@/hooks/use-preview-frame";
 import { useTestRun } from "@/hooks/use-test-run";
 import { useTokenEdits } from "@/hooks/use-token-edits";
@@ -54,7 +53,7 @@ export function Workspace({
   const [openFile, setOpenFile] = useState(`${source}.tsx`);
   // Here too, so the last test run's results survive switching tabs.
   const testRun = useTestRun(source);
-  const changesPanel = useChangesPanel();
+  // The edit history, for the Code tab's History tab and the Preview's History bar.
   const changes = { log: tokens.log, onClear: tokens.clearLog };
   const args = editedArgs ?? info?.args;
 
@@ -71,11 +70,6 @@ export function Workspace({
           <PanelHeader
             fullScreen={fullScreen}
             onFullScreenChange={onFullScreenChange}
-            changes={
-              tab === "preview"
-                ? { open: changesPanel.open, onToggle: changesPanel.toggle }
-                : undefined
-            }
           />
           {/* keepMounted: switching to Code and back shouldn't reload the frame. */}
           <TabsContent value="preview" keepMounted className={styles.panel}>
@@ -83,8 +77,6 @@ export function Workspace({
               source={source}
               label={label}
               frameRef={frameRef}
-              changesRef={changesPanel.ref}
-              onChangesOpenChange={changesPanel.onOpenChange}
               changes={changes}
             />
           </TabsContent>
