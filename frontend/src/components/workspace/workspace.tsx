@@ -79,6 +79,9 @@ export function Workspace({
               selection={
                 info && args ? storySelection(info, story, args) : null
               }
+              defaultSelection={
+                info ? storySelection(info, story, info.args) : null
+              }
               snippet={snippet}
               testRun={testRun}
               openFile={openFile}

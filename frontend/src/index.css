@@ -16,7 +16,12 @@
   --color-editor-tab-inactive-foreground: var(--editor-tab-inactive-foreground);
   --color-editor-border: var(--editor-border);
   --color-editor-focus: var(--editor-focus);
+  --color-editor-changed: var(--editor-changed);
+  --color-editor-removed: var(--editor-removed);
+  --color-editor-flash: var(--editor-flash);
   --color-terminal-foreground: var(--terminal-foreground);
+  /* A line the latest Controls edit changed: a green tint that fades (motion-safe only). */
+  --animate-line-flash: line-flash 5s ease-out both;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -118,7 +123,30 @@
   --editor-tab-inactive-foreground: #969696; /* 5.18 on the tab bar */
   --editor-border: #3c3c3c; /* decorative */
   --editor-focus: #007fd4; /* VS Code's focus blue: 3.96 editor, 3.64 tab bar */
+  /*
+   * Lines the Controls changed, marked the way VS Code marks edits. The blue is the
+   * darkest of VS Code's gutter blue (#1b81a8, from training) that still passes 3:1.
+   */
+  --editor-changed: #187294; /* gutter bar, until the Controls are set back: 3.07 */
+  --editor-removed: #f14c4c; /* notch where lines were removed: 4.67 */
+  /*
+   * The flash, #2ea043 at 15%: keywords 4.62, strings 5.15, comments 4.08 while it
+   * shows (5.00 on the plain editor), so comments dip under 4.5 for those seconds.
+   */
+  --editor-flash: #2ea04326;
   --terminal-foreground: #cccccc; /* 10.38 */
+}
+
+@keyframes line-flash {
+  from {
+    background-color: var(--editor-flash);
+  }
+  70% {
+    background-color: var(--editor-flash);
+  }
+  to {
+    background-color: transparent;
+  }
 }
 
 @layer base {

@@ -4,14 +4,12 @@ import type { ReactNode } from "react";
 import {
   CodeBlock,
   CodeBlockActions,
-  CodeBlockContent,
   CodeBlockCopyButton,
   CodeBlockHeader,
-  CodeBlockLine,
 } from "@/components/ui/code-block";
-import { useHighlightedCode } from "@/hooks/use-highlighted-code";
 import type { EditorFile } from "@/lib/editor-files";
 import * as styles from "@/styles/editor.styles";
+import { FileCode } from "./file-code";
 
 interface FileEditorProps {
   files: EditorFile[];
@@ -72,22 +70,5 @@ export function FileEditor({
         ))}
       </CodeBlock>
     </Tabs.Root>
-  );
-}
-
-/**
- * The pre is focusable for keyboard scrolling. shadcn draws its focus ring from a
- * direct child of the block, which the tab panel around this breaks, so it has its own.
- */
-function FileCode({ file }: { file: EditorFile }) {
-  const lines = useHighlightedCode(file.code, "tsx");
-  return (
-    <CodeBlockContent lineNumbers className={styles.fileCode}>
-      {lines.map((line, i) => (
-        <CodeBlockLine key={i} className={styles.codeLine}>
-          {line}
-        </CodeBlockLine>
-      ))}
-    </CodeBlockContent>
   );
 }

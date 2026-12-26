@@ -25,6 +25,8 @@ interface GeneratedProps {
 interface CodePanelProps extends GeneratedProps {
   /** The open story's variant and size; null until the preview has loaded. */
   selection: StorySelection | null;
+  /** The same story at its default args, to mark what the Controls changed. */
+  defaultSelection: StorySelection | null;
   /** The open story's JSX from the preview; null until it has drawn. */
   snippet: PreviewSnippetMessage | null;
   testRun: TestRun;
@@ -36,6 +38,7 @@ interface CodePanelProps extends GeneratedProps {
 export function CodePanel({
   generated,
   selection,
+  defaultSelection,
   snippet,
   ...editor
 }: CodePanelProps) {
@@ -44,7 +47,11 @@ export function CodePanel({
       {(data) => (
         <CodeWorkbench
           {...editor}
-          files={codeFiles(data, selection, snippet)}
+          files={codeFiles(
+            data,
+            { current: selection, defaults: defaultSelection },
+            snippet,
+          )}
           source={data.source}
           warnings={data.warnings}
         />

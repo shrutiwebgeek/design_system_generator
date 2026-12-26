@@ -56,6 +56,21 @@ export const filePanel = cn(panelColumn, "flex-1 outline-none");
 export const fileCode = cn(focusInside, "flex-1");
 export const codeLine = "before:text-editor-line-number";
 
+/** A line that differs from the story's defaults: a blue bar on its left edge. */
+export const lineEdited = "shadow-[inset_5px_0_0_var(--color-editor-changed)]";
+/**
+ * A line the latest Controls edit changed: a green tint that fades over 5s (none with
+ * reduced motion). It restarts because the line remounts for each edit.
+ */
+export const lineFlash = "motion-safe:animate-line-flash";
+/** Lines were removed below (or, for the first line, above) this one: a red notch. */
+const notch = cn(
+  "after:start-0 after:size-0 after:border-4 after:border-transparent after:content-['']",
+  "after:border-s-editor-removed",
+);
+export const lineRemovedBelow = cn(notch, "after:top-auto after:-bottom-1");
+export const lineRemovedAbove = cn(notch, "after:-top-1");
+
 /** The blue of VS Code's default (Seti) icon theme. */
 export const fileIcon = "text-[#519aba]";
 
