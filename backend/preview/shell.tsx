@@ -132,7 +132,8 @@ function Preview() {
   const draw = story?.render ?? render;
   const storyRef = useRef<HTMLDivElement>(null);
 
-  // After every draw: the story's JSX, for the Code tab's button.tsx.
+  // After every draw: the story's JSX, for the Code tab's button.tsx, and the same
+  // story at its default args, so the Code tab can mark what the Controls changed.
   useEffect(() => {
     if (!story) return;
     const element = draw(args, story.props ?? {});
@@ -142,6 +143,10 @@ function Preview() {
       ...storySnippet(element, config.cvaProps),
       // The drawn markup, after this render: an icon inside, aria-invalid…
       conditions: storyConditions(storyRef.current?.firstElementChild ?? null),
+      defaults: storySnippet(
+        draw(storyArgs, story.props ?? {}),
+        config.cvaProps,
+      ),
     });
   }, [story, draw, args]);
   const styles = stylesFor(mode);

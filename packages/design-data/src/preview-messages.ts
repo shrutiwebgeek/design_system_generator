@@ -111,7 +111,11 @@ export const isSnippetMessage = (
   Array.isArray(data.components) &&
   data.components.every((c) => typeof c === "string") &&
   Array.isArray(data.conditions) &&
-  data.conditions.every(isStoryCondition);
+  data.conditions.every(isStoryCondition) &&
+  isRecord(data.defaults) &&
+  typeof data.defaults.code === "string" &&
+  Array.isArray(data.defaults.components) &&
+  data.defaults.components.every((c) => typeof c === "string");
 
 export const isSelectMessage = (data: unknown): data is PreviewSelectMessage =>
   isRecord(data) &&

@@ -1,6 +1,9 @@
 // The page inside the iframe: its stories, args, modes, token edits and messages.
 import { defaultTokens, mapping } from "@dsg/design-data";
-import { isReadyMessage } from "@dsg/design-data/preview-messages";
+import {
+  isReadyMessage,
+  isSnippetMessage,
+} from "@dsg/design-data/preview-messages";
 import { describe, expect, it } from "vitest";
 import { buildPreview } from "./build-preview.ts";
 import {
@@ -151,6 +154,25 @@ describe("the preview page (Button)", async () => {
     expect(storyButton(document).hasAttribute("disabled")).toBe(true);
     expect(storyButton(document).className).toContain("bg-button-outline-bg");
     expect(isDark(document)).toBe(true);
+  });
+
+  it("sends the drawn story's JSX, and the same story's JSX at its default args", async () => {
+    const { posted, sendFromParent } = await run(html);
+    await sendFromParent({
+      type: "dsg-preview:select",
+      story: "Outline",
+      mode: "dark",
+      args: { ...ARGS, disabled: true, children: "Save" },
+      tokenValues: {},
+    });
+    const last = posted.filter(isSnippetMessage).at(-1);
+    expect(last?.story).toBe("Outline");
+    expect(last?.code).toContain("Save");
+    expect(last?.code).toContain("disabled");
+    // The Code tab marks lines against these, so they ignore the Controls.
+    expect(last?.defaults.code).toContain("Button");
+    expect(last?.defaults.code).not.toContain("Save");
+    expect(last?.defaults.code).not.toContain("disabled");
   });
 
   it("applies the designer's token edits over the theme, per mode", async () => {

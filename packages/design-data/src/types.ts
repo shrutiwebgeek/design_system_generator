@@ -310,6 +310,11 @@ export interface PreviewSnippetMessage {
   components: string[];
   /** What the drawn story's markup has, so the file shows only the classes that apply. */
   conditions: StoryCondition[];
+  /**
+   * The same story's JSX at its default args, so the Code tab can mark every line
+   * the Controls have changed and clear the mark once they're set back.
+   */
+  defaults: { code: string; components: string[] };
 }
 
 /** Frame → tool, when its own mode button switches modes, so the tool can keep the choice. */
