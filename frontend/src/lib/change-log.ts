@@ -1,6 +1,6 @@
 import type { ComponentTokenInfo } from "@dsg/design-data/types";
 
-/** Rows kept per component; the oldest drop off (her call, 2026-12-25). */
+/** Rows kept per component; the oldest drop off. */
 export const LOG_LIMIT = 100;
 
 /**

@@ -127,8 +127,8 @@ export async function generateComponent(
   const test = await readOptional(source, testFile);
   if (test !== null) files[testFile] = test;
 
-  // Stories drive the preview and the Controls panel only (her call, 2026-12-03:
-  // not on the Code tab, not in the download). Their layout classes still go
+  // Stories drive the preview and the Controls panel only (not on the Code tab,
+  // not in the download). Their layout classes still go
   // through the rewrite, so the preview matches the tokens (gap-2 → gap-ds-sm),
   // but their warnings stay out of the terminal, which reports on what ships.
   const storiesFile = `${source}.stories.tsx`;
