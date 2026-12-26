@@ -28,18 +28,20 @@ describe("the preview page (Button)", async () => {
     expect(isDark(document)).toBe(true);
   });
 
-  it("shows dark mode on the token background and light mode on a neutral grey", async () => {
+  it("shows dark mode on the editor's #1e1e1e and light mode on a neutral grey", async () => {
     const { document } = await run(html);
     const canvas = () => document.querySelector("[data-canvas]")!;
-    expect(canvas().className).toContain("bg-background");
+    expect(canvas().className).toContain("bg-[#1e1e1e]");
+    expect(canvas().className).not.toContain("bg-background");
     expect(canvas().querySelector("[data-stage-card]")).toBeNull();
 
     modeButton(document).click();
     await tick(20);
     expect(canvas().className).toContain("bg-[#e0e0e0]");
     expect(canvas().className).not.toContain("bg-background");
-    // The grey is tool chrome in hex, and must actually compile.
+    // Both canvases are tool chrome in hex, and must actually compile.
     expect(html).toContain(".bg-\\[\\#e0e0e0\\]");
+    expect(html).toContain(".bg-\\[\\#1e1e1e\\]");
   });
 
   it("draws the mode button as an outline only, in colors that compile for both canvases", async () => {

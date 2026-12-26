@@ -42,13 +42,15 @@ const light = {
 };
 
 /**
- * Dark: the token background, full bleed. The button is translucent white, so it
- * holds on any dark background: border 9.44:1 on the default #121212, icon 18.73.
+ * Dark: the editor's #1e1e1e, the same surface as the Code tab, not the token
+ * background (#121212 by default). The same trade as light mode's grey: components
+ * aren't shown on their real dark page. The button is translucent white, so it
+ * holds on any dark background: border 8.78:1, icon 16.67.
  */
 const dark = {
   canvas: cx(
     canvasBase,
-    "bg-background",
+    "bg-[#1e1e1e]",
     "[scrollbar-color:#ffffff4d_transparent]",
   ),
   modeButton: cx(
@@ -65,8 +67,8 @@ export const stage =
   "flex flex-1 items-center justify-center overflow-auto px-8 pb-8";
 
 /**
- * The story drawn at 1.5x, so a 36px button reads at a glance in the panel (her
- * call: 2x was too big). CSS zoom, not the size tokens: the button's own sizes stay
- * what ships, and the mode button above stays at 1x.
+ * The story drawn at 1.3x, so a 36px button reads at a glance in the panel; 2x
+ * crowded it. CSS zoom, not the size tokens: the button's own sizes stay what
+ * ships, and the mode button above stays at 1x.
  */
 export const zoomed = "[zoom:1.3]";
