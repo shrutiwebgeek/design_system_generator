@@ -14,7 +14,7 @@ export const main = cn(column, "min-w-0 flex-1");
 export const tabs = cn(fill, "gap-0");
 
 // Header: flat tabs on a bar, like Storybook's addon panel
-/** 48px (her call): the tabs fill it; the icon buttons are 36px, 6px from each edge. */
+/** 48px: the tabs fill it; the icon buttons are 36px, 6px from each edge. */
 export const panelHeader =
   "flex h-12 shrink-0 items-stretch justify-between border-b bg-card ps-1 pe-1.5";
 export const tabList =
@@ -50,8 +50,6 @@ export const tipContent = cn(
 // Panels
 export const panel = "min-h-0";
 export const previewFrame = "block size-full";
-/** Each half of the Preview tab: the frame above, the change history below. */
-export const previewPane = cn(column, "min-h-0");
 /** Status text inside takes the editor's colors: the app's muted brown is ~2.5:1 here. */
 export const editorPanel = cn(
   column,
@@ -61,26 +59,26 @@ export const editorPanel = cn(
 export const status = cn(center, note, "size-full p-4");
 
 // Controls
-export const controls = cn(
+/** The right column: Control Panel and History tabs; each tab scrolls on its own. */
+export const controls = cn(column, "w-78 shrink-0 border-l");
+export const controlsScroll = cn(
   column,
-  "w-78 shrink-0 gap-6 overflow-y-auto border-l p-3",
+  "min-h-0 flex-1 gap-6 overflow-y-auto p-3",
 );
-export const controlsTitle = cn(heading);
+export const historyScroll = "min-h-0 flex-1 overflow-y-auto p-3";
 export const controlSection = cn(column, "gap-4");
 export const sectionTitle = cn(heading);
 /** The title on the left, a reset on the right; the same height with or without it. */
 export const sectionHeader = "flex min-h-8 items-center justify-between gap-2";
 export const sectionNote = cn(note, "text-xs");
 export const panelNote = cn(note, "text-xs");
-/** The title and its note, kept close together. */
-export const controlsHeader = cn(column, "gap-1");
 export const controlField = cn(column, "gap-2");
 export const checkboxField = "gap-2 font-normal";
 export const selectTrigger = "w-full";
 export const sliderHeader = "flex items-center justify-between gap-2";
 export const sliderValue = cn(note, "text-xs tabular-nums");
 /**
- * Deep sage on light bronze (her pick, 2026-11-27): the track is the brand bronze at 20%
+ * Deep sage on light bronze: the track is the brand bronze at 20%
  * on the cream, the fill deep sage (3.69:1 on the cream, 2.9:1 against the track), and
  * the thumb keeps shadcn's bronze outline (6.25:1). The marks (3.19:1) show the steps.
  */

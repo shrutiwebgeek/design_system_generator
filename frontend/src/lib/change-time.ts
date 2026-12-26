@@ -1,3 +1,5 @@
+import type { ChangeEntry } from "./change-log";
+
 /** Midnight at the start of this time's day, in local time. */
 const dayStart = (time: number) => new Date(time).setHours(0, 0, 0, 0);
 
@@ -9,31 +11,54 @@ const dayBefore = (time: number) => {
 };
 
 /**
- * When a change happened, short enough for a table cell: "Today 14:32",
- * "Yesterday 09:05", "24 Dec 18:05", or "24 Dec 2025 18:05" for an older year.
- * Words in English like the rest of the app; date and clock in the user's locale.
+ * The day a change happened, as a History heading: "Today", "Yesterday",
+ * "24 Dec", or "24 Dec 2025" for an older year. Words in English like the rest
+ * of the app; the date in the user's locale.
  */
-export function changeTime(at: number, now: number, locale?: string): string {
-  const clock = new Intl.DateTimeFormat(locale, {
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(at);
+export function dayLabel(at: number, now: number, locale?: string): string {
   const day = dayStart(at);
-  if (day === dayStart(now)) return `Today ${clock}`;
-  if (day === dayBefore(now)) return `Yesterday ${clock}`;
+  if (day === dayStart(now)) return "Today";
+  if (day === dayBefore(now)) return "Yesterday";
 
   const sameYear = new Date(at).getFullYear() === new Date(now).getFullYear();
-  const date = new Intl.DateTimeFormat(locale, {
+  return new Intl.DateTimeFormat(locale, {
     day: "numeric",
     month: "short",
     ...(sameYear ? {} : { year: "numeric" }),
   }).format(at);
-  return `${date} ${clock}`;
 }
 
-/** The full moment, for the cell's tooltip: "Friday 25 December 2026 at 14:32:05". */
+/** The time of day beside each row, in the locale's clock: "14:32" or "2:32 PM". */
+export const clockTime = (at: number, locale?: string): string =>
+  new Intl.DateTimeFormat(locale, {
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(at);
+
+/** The full moment, for the row's tooltip: "Friday 25 December 2026 at 14:32:05". */
 export const fullTime = (at: number, locale?: string): string =>
   new Intl.DateTimeFormat(locale, {
     dateStyle: "full",
     timeStyle: "medium",
   }).format(at);
+
+export interface DayGroup {
+  label: string;
+  rows: ChangeEntry[];
+}
+
+/** Rows (newest first) under their day's heading, in the same order. */
+export function byDay(
+  log: ChangeEntry[],
+  now: number,
+  locale?: string,
+): DayGroup[] {
+  const groups: DayGroup[] = [];
+  for (const row of log) {
+    const label = dayLabel(row.at, now, locale);
+    const last = groups.at(-1);
+    if (last?.label === label) last.rows.push(row);
+    else groups.push({ label, rows: [row] });
+  }
+  return groups;
+}

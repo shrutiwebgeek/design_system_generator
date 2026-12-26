@@ -13,6 +13,7 @@ import { note } from "@/styles/atoms";
 import * as styles from "@/styles/workspace.styles";
 import { IconTip } from "../icon-tip";
 import { ArgControl } from "./arg-control";
+import { ControlsColumn } from "./controls-column";
 import { TokenControl } from "./token-control";
 
 interface ControlsPanelProps {
@@ -23,13 +24,19 @@ interface ControlsPanelProps {
   onArgsChange: (args: StoryArgs) => void;
   /** The mode on screen: color edits apply to it. */
   mode: string | undefined;
-  tokens: Pick<TokenEditsState, "edits" | "edit" | "reset">;
+  tokens: Pick<
+    TokenEditsState,
+    "edits" | "edit" | "reset" | "log" | "clearLog"
+  >;
 }
 
 const capitalize = (word: string) =>
   word.charAt(0).toUpperCase() + word.slice(1);
 
-/** The right column: the only place a designer changes the component. */
+/**
+ * The Control Panel: the only place a designer changes the component. It sits in
+ * the right column's first tab; History of those changes is the second.
+ */
 export function ControlsPanel({
   info,
   story,
@@ -38,11 +45,12 @@ export function ControlsPanel({
   mode,
   tokens,
 }: ControlsPanelProps) {
+  const history = { log: tokens.log, onClear: tokens.clearLog };
   if (!info || !story || !args || !mode)
     return (
-      <Panel>
+      <ControlsColumn history={history}>
         <p className={note}>Loading controls…</p>
-      </Panel>
+      </ControlsColumn>
     );
 
   const colors = info.tokens.filter((t) => t.variant === story.variant);
@@ -67,7 +75,10 @@ export function ControlsPanel({
       : "To edit another palette, switch the preview's mode.";
 
   return (
-    <Panel note="Props and borders stay the same in every story, only colors are set per story.">
+    <ControlsColumn
+      history={history}
+      note="Props and borders stay the same in every story, only colors are set per story."
+    >
       <Section title="Props">
         {Object.entries(info.controls)
           .filter(([name]) => story.controls.includes(name))
@@ -109,25 +120,7 @@ export function ControlsPanel({
           {shape.map(tokenControl)}
         </Section>
       )}
-    </Panel>
-  );
-}
-
-function Panel({
-  note: text,
-  children,
-}: {
-  note?: string;
-  children: ReactNode;
-}) {
-  return (
-    <aside aria-label="Controls" className={styles.controls}>
-      <div className={styles.controlsHeader}>
-        <h1 className={styles.controlsTitle}>Control Panel</h1>
-        {text && <p className={styles.panelNote}>{text}</p>}
-      </div>
-      {children}
-    </aside>
+    </ControlsColumn>
   );
 }
 

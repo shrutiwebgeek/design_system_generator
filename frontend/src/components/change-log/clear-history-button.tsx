@@ -1,25 +1,18 @@
-import { runButton } from "@/styles/editor.styles";
+import { Button } from "@/components/ui/button";
 
-interface ClearHistoryButtonProps {
-  /** Nothing to clear: the button is dimmed. */
-  disabled: boolean;
-  onClear: () => void;
-}
-
-/** Empties the history, not the edits. A text button, like Run Tests on the terminal. */
-export function ClearHistoryButton({
-  disabled,
-  onClear,
-}: ClearHistoryButtonProps) {
+/**
+ * Empties the history, not the edits; its tooltip says so. Shown only when
+ * there's something to clear.
+ */
+export function ClearHistoryButton({ onClear }: { onClear: () => void }) {
   return (
-    <button
-      type="button"
+    <Button
+      variant="ghost"
+      size="xs"
       title="Removes these rows. Your edits stay as they are."
-      disabled={disabled}
       onClick={onClear}
-      className={runButton}
     >
       Clear history
-    </button>
+    </Button>
   );
 }
