@@ -94,7 +94,7 @@ export function ControlsPanel({
       {colors.length > 0 && (
         <Section
           title="Colors"
-          note={`${capitalize(mode)} mode palette displayed. ${otherPalette}`}
+          note={`${capitalize(mode)} mode palette displayed. ${otherPalette} Click a color's swatch to change it and its opacity.`}
           action={
             <ResetButton
               label={`Reset ${story.variant ?? ""} colors (${mode} mode)`}

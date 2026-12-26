@@ -149,6 +149,24 @@
   }
 }
 
+/*
+ * The color picker's square and hue slider (react-colorful): its own focus cue is
+ * only the pointer growing 10%, so keyboard focus gets the app's solid ring too.
+ */
+.react-colorful__interactive:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/*
+ * Pointers 16px (react-colorful draws them 28px), so they hide less of the color
+ * under them. Two classes, to outrank its stylesheet, which loads after this one.
+ */
+.react-colorful .react-colorful__pointer {
+  width: 16px;
+  height: 16px;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

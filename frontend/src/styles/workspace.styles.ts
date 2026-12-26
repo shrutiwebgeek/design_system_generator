@@ -90,29 +90,56 @@ export const slider = cn(
 export const sliderMarks = "relative -mt-1 h-1.5";
 export const sliderMark = "absolute top-0 h-1.5 w-px -translate-x-1/2 bg-input";
 export const colorRow = cn(row, "gap-2");
-/** The opacity beside the hex: a number with a "%" after it, no spinner buttons. */
-export const opacityField = "relative w-18 shrink-0";
-export const opacityInput = cn(
-  "pr-6 tabular-nums [appearance:textfield]",
+/** Number fields without spinner buttons. */
+const noSpinner = cn(
+  "[appearance:textfield]",
   "[&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
-);
-export const opacitySuffix = cn(
-  mutedText,
-  "pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-sm",
 );
 /** The hex field's error: the same tooltip in red, border and text (7.0:1). */
 export const errorTip = cn(
   tipContent,
   "border-destructive text-destructive *:last:border-destructive",
 );
-/** The native color input, trimmed to a swatch beside the text field. */
+/** The swatch beside the hex field: a button that opens the picker. */
 export const swatch = cn(
   focusRing,
   "h-9 w-10 shrink-0 cursor-pointer rounded-md border bg-transparent p-1",
 );
-/** No single color to show: the swatch is hidden behind a diagonal line. */
+/**
+ * Under the swatch's color: a grey and white checkerboard (4px squares), so a
+ * see-through color shows as see-through. A faint edge, so white still shows.
+ */
+export const swatchFill = cn(
+  "block size-full overflow-hidden rounded-sm border border-foreground/10",
+  "bg-white bg-[repeating-conic-gradient(#d4d4d4_0_25%,transparent_0_50%)] bg-[length:8px_8px]",
+);
+/** The color itself, at its real opacity, over the checkerboard. */
+export const swatchColor = "block size-full";
+/** No single color to show: an empty swatch with a diagonal line. */
 export const swatchUnset = cn(
   swatch,
-  "[&::-webkit-color-swatch]:opacity-0 [&::-moz-color-swatch]:opacity-0",
   "bg-[linear-gradient(to_top_right,transparent_47%,var(--color-muted-foreground)_47%,var(--color-muted-foreground)_53%,transparent_53%)]",
 );
+/** The picker's popover: solid card, like the tooltips; 248px, so four value fields fit in a row. */
+export const pickerPopup = cn(
+  "z-50 flex w-62 flex-col gap-3 rounded-md border border-primary bg-card p-3 shadow-md outline-none",
+);
+/**
+ * react-colorful sizes itself 200 × 200px from an unlayered stylesheet, which beats
+ * Tailwind's layers, so this needs !important to fill the popover.
+ */
+export const pickerArea = "h-56! w-full!";
+export const pickerValues = "flex flex-col gap-2";
+/** R, G, B and A side by side, each with its letter above; A is wider for its "%". */
+export const channelRow = "grid grid-cols-[1fr_1fr_1fr_1.3fr] gap-1.5";
+export const channelField = "flex min-w-0 flex-col gap-1";
+export const channelLabel = cn(mutedText, "shrink-0 text-xs font-medium");
+export const channelBox = "relative";
+export const channelInput = cn(noSpinner, "h-8 px-1.5 tabular-nums");
+export const channelInputSuffixed = cn(channelInput, "pr-5");
+export const channelSuffix = cn(
+  mutedText,
+  "pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-xs",
+);
+export const hexaRow = "flex items-center gap-2";
+export const hexaInput = "h-8 tabular-nums";
