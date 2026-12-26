@@ -36,17 +36,23 @@
       },
       "neutral": {
         "0": { "value": "#FFFFFF" },
-        "50": { "value": "#F8FAFC" },
-        "100": { "value": "#F1F5F9" },
-        "200": { "value": "#E2E8F0" },
-        "300": { "value": "#CBD5E1" },
-        "400": { "value": "#94A3B8" },
-        "500": { "value": "#64748B" },
-        "600": { "value": "#475569" },
-        "700": { "value": "#334155" },
-        "800": { "value": "#1E293B" },
-        "900": { "value": "#0F172A" },
-        "950": { "value": "#020617" }
+        "50": { "value": "#FAFAFA" },
+        "100": { "value": "#F5F5F5" },
+        "200": { "value": "#E5E5E5" },
+        "300": { "value": "#D4D4D4" },
+        "400": { "value": "#A3A3A3" },
+        "500": { "value": "#737373" },
+        "600": { "value": "#525252" },
+        "700": { "value": "#404040" },
+        "800": { "value": "#262626" },
+        "900": {
+          "value": "#121212",
+          "description": "Dark page background; true grey, no blue tint"
+        },
+        "950": {
+          "value": "#000000",
+          "description": "Dark wells: black, so inputs stay darker than the #121212 page"
+        }
       },
       "green": {
         "50": { "value": "#F0FDF4" },
@@ -176,7 +182,7 @@
           "offsetY": "1px",
           "blur": "2px",
           "spread": "0px",
-          "color": "#0F172A14"
+          "color": "#00000014"
         },
         "description": "Mode-free. Dark mode conveys elevation via surface.raised, not shadow."
       },
@@ -186,7 +192,7 @@
           "offsetY": "4px",
           "blur": "8px",
           "spread": "-2px",
-          "color": "#0F172A1F"
+          "color": "#0000001F"
         }
       },
       "lg": {
@@ -195,7 +201,7 @@
           "offsetY": "12px",
           "blur": "24px",
           "spread": "-4px",
-          "color": "#0F172A29"
+          "color": "#00000029"
         }
       }
     }
@@ -398,8 +404,8 @@
             "description": "Body and headings"
           },
           "muted": {
-            "value": "{primitive.color.neutral.400}",
-            "description": "Secondary copy, labels"
+            "value": "{primitive.color.neutral.300}",
+            "description": "Secondary copy, labels; 300, not 400, so it passes 4.5:1 on surface.hover too"
           },
           "inverse": {
             "value": "{primitive.color.neutral.950}",

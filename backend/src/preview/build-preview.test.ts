@@ -21,8 +21,8 @@ describe("buildPreview (Button)", async () => {
   });
 
   it("compiles CSS from the generated theme, including token utilities", () => {
-    expect(html).toContain("--background: #F8FAFC");
-    expect(html).toContain("--button-outline-bg: #F8FAFC");
+    expect(html).toContain("--background: #FAFAFA");
+    expect(html).toContain("--button-outline-bg: #FAFAFA");
     expect(html).toMatch(/\.bg-button-outline-bg\s*\{/);
     expect(html).toMatch(/\.h-ds-control-md\s*\{/);
     expect(html).toContain("size-ds-icon-md"); // the [&_svg:not([class*='size-'])] icon rule

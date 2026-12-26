@@ -43,7 +43,7 @@ const light = {
 
 /**
  * Dark: the token background, full bleed. The button is translucent white, so it
- * holds on any dark background: border 9.13:1 on the default #0F172A, icon 17.85.
+ * holds on any dark background: border 9.44:1 on the default #121212, icon 18.73.
  */
 const dark = {
   canvas: cx(

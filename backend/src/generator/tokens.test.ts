@@ -5,10 +5,10 @@ import { parsePx, resolvePath } from "./tokens.ts";
 describe("resolvePath", () => {
   it("resolves mode-relative paths inside the requested mode", () => {
     expect(resolvePath(defaultTokens, "color.surface.default", "light")).toBe(
-      "#F8FAFC",
+      "#FAFAFA",
     );
     expect(resolvePath(defaultTokens, "color.surface.default", "dark")).toBe(
-      "#0F172A",
+      "#121212",
     );
   });
 

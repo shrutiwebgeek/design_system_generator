@@ -75,7 +75,7 @@ describe("the button's own tokens", async () => {
     expect(css).toMatch(/:root \{[^}]*--button-default-bg: #2563EB;/);
     expect(css).toMatch(/\.dark \{[^}]*--button-default-bg: #60A5FA;/);
     expect(css).toMatch(
-      /\.dark \{[^}]*--button-outline-bg: #64748B4D;/, // border.strong at 30%
+      /\.dark \{[^}]*--button-outline-bg: #7373734D;/, // border.strong at 30%
     );
     expect(css).toMatch(
       /:root \{[^}]*--button-radius: 8px;[^}]*--button-border-width: 1px;/,
@@ -89,7 +89,7 @@ describe("the button's own tokens", async () => {
     expect(css).not.toMatch(
       /--button-[a-z-]+: (?:color-mix|transparent|currentColor)/,
     );
-    expect(css).toMatch(/\.dark \{[^}]*--button-secondary-hover: #3B495D;/); // secondary + 5% text, in oklch
+    expect(css).toMatch(/\.dark \{[^}]*--button-secondary-hover: #484848;/); // secondary + 5% text, in oklch
   });
 
   it("takes a designer's values from the token file, per mode and shared", () => {

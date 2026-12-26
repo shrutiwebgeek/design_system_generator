@@ -7,8 +7,8 @@ const css = generateThemeCss(defaultTokens, mapping);
 
 describe("generateThemeCss", () => {
   it("writes shadcn variables for the default mode on :root and other modes on a class", () => {
-    expect(css).toMatch(/:root \{[^}]*--background: #F8FAFC;/);
-    expect(css).toMatch(/\.dark \{[^}]*--background: #0F172A;/);
+    expect(css).toMatch(/:root \{[^}]*--background: #FAFAFA;/);
+    expect(css).toMatch(/\.dark \{[^}]*--background: #121212;/);
     expect(css).toContain("@custom-variant dark (&:is(.dark *));");
   });
 
@@ -19,7 +19,7 @@ describe("generateThemeCss", () => {
 
   it("writes the token scale into @theme, composing shadows", () => {
     expect(css).toContain("--spacing-ds-control-md: 36px;");
-    expect(css).toContain("--shadow-sm: 0px 1px 2px 0px #0F172A14;");
+    expect(css).toContain("--shadow-sm: 0px 1px 2px 0px #00000014;");
     expect(css).toContain("--font-weight-normal: 400;");
   });
 
