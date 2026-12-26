@@ -5,7 +5,6 @@ import type {
 import type { UseQueryResult } from "@tanstack/react-query";
 import { lazy, Suspense, type ReactNode } from "react";
 import { ErrorBoundary } from "@/components/error-boundary/error-boundary";
-import type { ChangeHistory } from "@/lib/change-log";
 import { codeFiles } from "@/lib/editor-files";
 import type { TestRun } from "@/hooks/use-test-run";
 import type { StorySelection } from "@/lib/preview-story";
@@ -31,11 +30,9 @@ interface CodePanelProps extends GeneratedProps {
   testRun: TestRun;
   openFile: string;
   onOpenFileChange: (name: string) => void;
-  /** The token edit history, for the bottom panel's History tab. */
-  changes: ChangeHistory;
 }
 
-/** The component for the open story and its test, with the terminal and change history below. */
+/** The component for the open story and its test, with the rewrite warnings in a terminal. */
 export function CodePanel({
   generated,
   selection,

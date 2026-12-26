@@ -12,7 +12,7 @@ import * as styles from "@/styles/workspace.styles";
 import { ControlsPanel } from "./controls/controls-panel";
 import { PanelHeader } from "./panels/panel-header";
 import { CodePanel } from "./panels/editor-panel";
-import { PreviewArea } from "./panels/preview-area";
+import { PreviewPanel } from "./panels/preview-panel";
 
 interface WorkspaceProps {
   component: ReadyComponent;
@@ -53,8 +53,6 @@ export function Workspace({
   const [openFile, setOpenFile] = useState(`${source}.tsx`);
   // Here too, so the last test run's results survive switching tabs.
   const testRun = useTestRun(source);
-  // The edit history, for the Code tab's History tab and the Preview's History bar.
-  const changes = { log: tokens.log, onClear: tokens.clearLog };
   const args = editedArgs ?? info?.args;
 
   return (
@@ -73,12 +71,7 @@ export function Workspace({
           />
           {/* keepMounted: switching to Code and back shouldn't reload the frame. */}
           <TabsContent value="preview" keepMounted className={styles.panel}>
-            <PreviewArea
-              source={source}
-              label={label}
-              frameRef={frameRef}
-              changes={changes}
-            />
+            <PreviewPanel source={source} label={label} frameRef={frameRef} />
           </TabsContent>
           <TabsContent value="code" className={styles.panel}>
             <CodePanel
@@ -90,7 +83,6 @@ export function Workspace({
               testRun={testRun}
               openFile={openFile}
               onOpenFileChange={setOpenFile}
-              changes={changes}
             />
           </TabsContent>
         </Tabs>

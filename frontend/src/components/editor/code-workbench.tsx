@@ -7,11 +7,8 @@ import {
   ResizablePanelGroup,
 } from "@/components/ui/resizable";
 import { PlayIcon } from "lucide-react";
-import { ChangeLogTable } from "@/components/change-log/change-log-table";
-import { ClearHistoryButton } from "@/components/change-log/clear-history-button";
 import type { TestRun } from "@/hooks/use-test-run";
 import { TerminalCodicon } from "@/icons/terminal-codicon";
-import type { ChangeHistory } from "@/lib/change-log";
 import type { EditorFile } from "@/lib/editor-files";
 import { terminalLog } from "@/lib/terminal-log";
 import { testLog } from "@/lib/test-log";
@@ -28,8 +25,6 @@ interface CodeWorkbenchProps {
   warnings: RewriteWarning[];
   /** The Run tests button's state; its results show while the test file is open. */
   testRun: TestRun;
-  /** The token edit history, for the History tab. */
-  changes: ChangeHistory;
 }
 
 /**
@@ -37,7 +32,7 @@ interface CodeWorkbenchProps {
  * focus it and use the arrow keys) to resize; drag it to the bottom or press × to
  * close; the terminal button in the editor header toggles it. Its Terminal tab
  * follows the open file: the rewrite warnings for the component, the test run for
- * its test. Its History tab lists the token edits.
+ * its test. (History lives under Controls, the same on both tabs.)
  */
 export function CodeWorkbench({
   files,
@@ -46,11 +41,9 @@ export function CodeWorkbench({
   source,
   warnings,
   testRun,
-  changes,
 }: CodeWorkbenchProps) {
   const panelRef = useRef<PanelImperativeHandle>(null);
   const [panelOpen, setPanelOpen] = useState(true);
-  const [panelTab, setPanelTab] = useState("terminal");
 
   const closePanel = () => panelRef.current?.collapse();
   // FileEditor opens the first file when openFile isn't one of them; follow it.
@@ -88,18 +81,6 @@ export function CodeWorkbench({
       />
     ),
   };
-  const historyTab: PanelTab = {
-    value: "history",
-    label: "History",
-    count: changes.log.length,
-    actions: (
-      <ClearHistoryButton
-        disabled={changes.log.length === 0}
-        onClear={changes.onClear}
-      />
-    ),
-    content: <ChangeLogTable log={changes.log} />,
-  };
 
   return (
     <ResizablePanelGroup orientation="vertical">
@@ -111,13 +92,9 @@ export function CodeWorkbench({
           actions={
             <button
               type="button"
-              aria-label="Terminal and history"
+              aria-label="Terminal"
               aria-pressed={panelOpen}
-              title={
-                panelOpen
-                  ? "Hide terminal and history"
-                  : "Show terminal and history"
-              }
+              title={panelOpen ? "Hide terminal" : "Show terminal"}
               onClick={togglePanel}
               className={styles.iconButton}
             >
@@ -129,19 +106,15 @@ export function CodeWorkbench({
       <ResizableHandle className={styles.divider} />
       <ResizablePanel
         panelRef={panelRef}
-        defaultSize="30"
+        // 20%: a short terminal leaves more room for the code.
+        defaultSize="20"
         minSize={96}
         collapsible
         collapsedSize={0}
         onResize={({ inPixels }) => setPanelOpen(inPixels > 0)}
         className={styles.workbenchPanel}
       >
-        <BottomPanel
-          tabs={[terminalTab, historyTab]}
-          tab={panelTab}
-          onTabChange={setPanelTab}
-          onClose={closePanel}
-        />
+        <BottomPanel tabs={[terminalTab]} onClose={closePanel} />
       </ResizablePanel>
     </ResizablePanelGroup>
   );
