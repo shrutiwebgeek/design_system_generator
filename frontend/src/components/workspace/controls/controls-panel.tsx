@@ -30,6 +30,9 @@ interface ControlsPanelProps {
   >;
 }
 
+// Beside the section titles: which settings follow the story and which don't.
+const EVERY_STORY = "stays the same in every story";
+
 const capitalize = (word: string) =>
   word.charAt(0).toUpperCase() + word.slice(1);
 
@@ -75,11 +78,8 @@ export function ControlsPanel({
       : "To edit another palette, switch the preview's mode.";
 
   return (
-    <ControlsColumn
-      history={history}
-      note="Props and borders stay the same in every story, only colors are set per story."
-    >
-      <Section title="Props">
+    <ControlsColumn history={history}>
+      <Section title="Props" scope={EVERY_STORY}>
         {Object.entries(info.controls)
           .filter(([name]) => story.controls.includes(name))
           .map(([name, control]) => (
@@ -94,6 +94,7 @@ export function ControlsPanel({
       {colors.length > 0 && (
         <Section
           title="Colors"
+          scope="set per story"
           note={`${capitalize(mode)} mode palette displayed. ${otherPalette} Click a color's swatch to change it and its opacity.`}
           action={
             <ResetButton
@@ -109,6 +110,7 @@ export function ControlsPanel({
       {shape.length > 0 && (
         <Section
           title="Borders"
+          scope={EVERY_STORY}
           action={
             <ResetButton
               label="Reset borders"
@@ -126,6 +128,8 @@ export function ControlsPanel({
 
 interface SectionProps {
   title: string;
+  /** Beside the title, muted: whether the settings change with the story. */
+  scope: string;
   /** Beside the title, on the right. */
   action?: ReactNode;
   /** Under the title. */
@@ -133,12 +137,15 @@ interface SectionProps {
   children: ReactNode;
 }
 
-function Section({ title, action, note: text, children }: SectionProps) {
+function Section({ title, scope, action, note: text, children }: SectionProps) {
   return (
     <section aria-label={title} className={styles.controlSection}>
       <div>
         <div className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>{title}</h2>
+          <div className={styles.sectionHeading}>
+            <h2 className={styles.sectionTitle}>{title}</h2>
+            <span className={styles.sectionScope}>– {scope}</span>
+          </div>
           {action}
         </div>
         {text && <p className={styles.sectionNote}>{text}</p>}

@@ -68,10 +68,12 @@ export const controlsScroll = cn(
 export const historyScroll = "min-h-0 flex-1 overflow-y-auto p-3";
 export const controlSection = cn(column, "gap-4");
 export const sectionTitle = cn(heading);
+/** The title and its scope ("set per story") on one line, wrapping if the column is short of room. */
+export const sectionHeading = "flex min-w-0 flex-wrap items-baseline gap-x-2";
+export const sectionScope = cn(mutedText, "text-xs");
 /** The title on the left, a reset on the right; the same height with or without it. */
 export const sectionHeader = "flex min-h-8 items-center justify-between gap-2";
 export const sectionNote = cn(note, "text-xs");
-export const panelNote = cn(note, "text-xs");
 export const controlField = cn(column, "gap-2");
 export const checkboxField = "gap-2 font-normal";
 export const selectTrigger = "w-full";

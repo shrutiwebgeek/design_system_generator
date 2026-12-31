@@ -12,8 +12,6 @@ const isColumnTab = (value: unknown): value is ColumnTab =>
   value === "controls" || value === "history";
 
 interface ControlsColumnProps {
-  /** Under the tab bar, above the Control Panel's sections. */
-  note?: string;
   history: ChangeHistory;
   /** The Control Panel tab's sections. */
   children: ReactNode;
@@ -24,11 +22,7 @@ interface ControlsColumnProps {
  * Preview / Code. Control Panel opens first; History is the same on both of the
  * middle panel's tabs.
  */
-export function ControlsColumn({
-  note,
-  history,
-  children,
-}: ControlsColumnProps) {
+export function ControlsColumn({ history, children }: ControlsColumnProps) {
   const [tab, setTab] = useState<ColumnTab>("controls");
   return (
     <aside aria-label="Controls" className={styles.controls}>
@@ -51,7 +45,6 @@ export function ControlsColumn({
           </TabsList>
         </div>
         <TabsContent value="controls" className={styles.controlsScroll}>
-          {note && <p className={styles.panelNote}>{note}</p>}
           {children}
         </TabsContent>
         <TabsContent value="history" className={styles.historyScroll}>
