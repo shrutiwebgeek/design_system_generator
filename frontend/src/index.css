@@ -17,6 +17,7 @@
   --color-editor-border: var(--editor-border);
   --color-editor-focus: var(--editor-focus);
   --color-editor-changed: var(--editor-changed);
+  --color-editor-changed-sign: var(--editor-changed-sign);
   --color-editor-removed: var(--editor-removed);
   --color-editor-flash: var(--editor-flash);
   --color-terminal-foreground: var(--terminal-foreground);
@@ -128,6 +129,7 @@
    * darkest of VS Code's gutter blue (#1b81a8, from training) that still passes 3:1.
    */
   --editor-changed: #187294; /* gutter bar, until the Controls are set back: 3.07 */
+  --editor-changed-sign: #2a9fd6; /* the "+" beside the bar: 5.58, 4.61 under the flash */
   --editor-removed: #f14c4c; /* notch where lines were removed: 4.67 */
   /*
    * The flash, #2ea043 at 15%: keywords 4.62, strings 5.15, comments 4.08 while it

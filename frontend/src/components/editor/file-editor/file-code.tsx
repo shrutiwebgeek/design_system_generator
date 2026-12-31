@@ -11,8 +11,8 @@ const NOTHING = new Set<number>();
 
 /**
  * One file's code, with line numbers. Lines that differ from the story's defaults
- * keep a blue gutter bar (and a red notch where lines were removed) until the
- * Controls are set back; the lines the latest edit changed also flash green, and
+ * keep a blue gutter bar and a "+" (and a red notch where lines were removed) until
+ * the Controls are set back; the lines the latest edit changed also flash green, and
  * the first of them scrolls into view. The pre is focusable for keyboard scrolling.
  * shadcn draws its focus ring from a direct child of the block, which the tab panel
  * around this breaks, so it has its own.

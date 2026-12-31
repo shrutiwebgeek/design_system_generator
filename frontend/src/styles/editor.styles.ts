@@ -56,8 +56,17 @@ export const filePanel = cn(panelColumn, "flex-1 outline-none");
 export const fileCode = cn(focusInside, "flex-1");
 export const codeLine = "before:text-editor-line-number";
 
-/** A line that differs from the story's defaults: a blue bar on its left edge. */
-export const lineEdited = "shadow-[inset_5px_0_0_var(--color-editor-changed)]";
+/**
+ * A line that differs from the story's defaults: a blue bar on its left edge and,
+ * just right of it, a "+" like VS Code's diff view. The "+" is two 1px strokes
+ * (7px) in background layers, so the line's text, copying and the flash (a
+ * background color) are untouched.
+ */
+export const lineEdited = cn(
+  "shadow-[inset_5px_0_0_var(--color-editor-changed)]",
+  "bg-no-repeat bg-[linear-gradient(var(--color-editor-changed-sign),var(--color-editor-changed-sign)),linear-gradient(var(--color-editor-changed-sign),var(--color-editor-changed-sign))]",
+  "bg-[length:7px_1px,1px_7px] bg-[position:8px_center,11px_center]",
+);
 /**
  * A line the latest Controls edit changed: a green tint that fades over 5s (none with
  * reduced motion). It restarts because the line remounts for each edit.
